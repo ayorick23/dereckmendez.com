@@ -39,45 +39,18 @@ export const es: UICopy = {
   },
   hero: {
     kicker: "DATA ANALYTICS · BI · MACHINE LEARNING",
-    titleLead: "Convierto",
-    titleAccent: "datos",
-    titleTail: "en decisiones de negocio.",
+    titleLead: "Datos complejos,",
+    titleAccent: "decisiones",
+    titleTail: "simples.",
     subtitle:
       "Analista de datos con experiencia en negocio. Uso SQL, Python y Power BI para entender qué está pasando y comunicarlo con claridad, y cuando el problema lo pide, llevo el análisis a modelos de Machine Learning reproducibles.",
     ctaPrimary: "Ver mi trabajo",
     ctaSecondary: "Sobre mí",
-    constellation: {
-      machineLearning: {
-        label: "Machine Learning",
-        description: "Construyo modelos predictivos que apoyan decisiones reales.",
-      },
-      dataScience: {
-        label: "Data Science",
-        description: "Convierto preguntas en evidencia mediante datos, estadística y modelado.",
-      },
-      dataAnalytics: {
-        label: "Data Analytics",
-        description: "Encuentro patrones que ayudan a entender qué está ocurriendo.",
-      },
-      mlops: {
-        label: "MLOps",
-        description: "Hago que el Machine Learning sea reproducible, mantenible y preparado para producción.",
-      },
-      peopleAnalytics: {
-        label: "People Analytics",
-        description: "Transformando datos del talento humano en información estratégica para tomar mejores decisiones.",
-      },
-      python: {
-        label: "Python",
-        description: "Mi principal herramienta para explorar datos y construir soluciones.",
-      },
-    },
-    constellationPanel: {
-      kicker: "Área de enfoque",
-      tools: "Herramientas",
-      projects: "Proyectos relacionados",
-      close: "Cerrar",
-      sphereLabel: "Esfera interactiva de áreas de enfoque — arrastra para girarla y elige un nodo para ver detalles",
+    cube: {
+      label: "Cubo Rubik interactivo: arrástralo para girarlo, o mézclalo y ordénalo con los botones de abajo.",
+      scramble: "Mezclar",
+      solve: "Ordenar",
+      hint: "Arrastra una pieza para girar su capa",
     },
   },
   work: {

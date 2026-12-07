@@ -64,19 +64,19 @@ Una plantilla genérica o un CV en PDF no podían mostrar ese camino ni la forma
 
 ## Páginas y secciones
 
-| Página / sección          | Qué muestra                                                                                                                                                                  |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Inicio · Hero**         | Titular, propuesta en una línea, CTAs y una esfera 3D interactiva con mis áreas de enfoque (arrastrable; cada nodo abre un panel con herramientas y proyectos relacionados). |
-| **Inicio · Sobre mí**     | Un adelanto de quién soy, con enlace a la página completa.                                                                                                                   |
-| **Inicio · Proyectos**    | Los casos de estudio destacados.                                                                                                                                             |
-| **Inicio · Herramientas** | El stack que uso, en una cinta de íconos filtrable por categoría.                                                                                                            |
-| **Inicio · Experiencia**  | El diagrama de Gantt de la trayectoria.                                                                                                                                      |
-| **Inicio · Capacidades**  | Análisis de datos, visualización, ingeniería de datos, Machine Learning, forecasting y MLOps.                                                                                |
-| **Inicio · Contacto**     | Llamado a la acción con email, GitHub y LinkedIn; sin formulario.                                                                                                            |
-| **`/about`**              | Historia personal, educación y certificaciones (con sus PDFs).                                                                                                               |
-| **`/experience`**         | La trayectoria completa como línea de tiempo con ramas.                                                                                                                      |
-| **`/projects`**           | Todos los proyectos, filtrables por disciplina, estado y tecnología.                                                                                                         |
-| **`/projects/[slug]`**    | Cada caso de estudio.                                                                                                                                                        |
+| Página / sección          | Qué muestra                                                                                                                                                                      |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Inicio · Hero**         | Titular, propuesta en una línea, CTAs y un cubo Rubik de vidrio que sale de una pared de cubos punteados, se ordena solo y se puede girar entero o por capas, mezclar y ordenar. |
+| **Inicio · Sobre mí**     | Un adelanto de quién soy, con enlace a la página completa.                                                                                                                       |
+| **Inicio · Proyectos**    | Los casos de estudio destacados.                                                                                                                                                 |
+| **Inicio · Herramientas** | El stack que uso, en una cinta de íconos filtrable por categoría.                                                                                                                |
+| **Inicio · Experiencia**  | El diagrama de Gantt de la trayectoria.                                                                                                                                          |
+| **Inicio · Capacidades**  | Análisis de datos, visualización, ingeniería de datos, Machine Learning, forecasting y MLOps.                                                                                    |
+| **Inicio · Contacto**     | Llamado a la acción con email, GitHub y LinkedIn; sin formulario.                                                                                                                |
+| **`/about`**              | Historia personal, educación y certificaciones (con sus PDFs).                                                                                                                   |
+| **`/experience`**         | La trayectoria completa como línea de tiempo con ramas.                                                                                                                          |
+| **`/projects`**           | Todos los proyectos, filtrables por disciplina, estado y tecnología.                                                                                                             |
+| **`/projects/[slug]`**    | Cada caso de estudio.                                                                                                                                                            |
 
 Todo existe en inglés en `/` y en español en `/es/`, con los mismos componentes; solo cambia el diccionario de textos.
 
@@ -109,7 +109,7 @@ Todo existe en inglés en `/` y en español en `/es/`, con los mismos componente
 El sitio debe sentirse **construido a mano, no armado con una plantilla**: oscuro por defecto, un acento carmesí contenido, mucho espacio y cada animación con un propósito.
 
 - **Oscuro por defecto, claro como alternativa real.** Ambos temas están definidos por completo sobre los mismos tokens (`data-theme` en `<html>`); el claro no es un añadido de último momento.
-- **La esfera del hero** muestra que mis áreas de trabajo están conectadas, no son cajas separadas en un CV. Es 3D proyectado a mano en canvas 2D y sus nodos son botones reales, accesibles con teclado.
+- **El cubo del hero** es el "caos al orden" del análisis de datos y un guiño a un gusto personal: sale mezclado de la pared y se ordena solo. Va en isométrico de 30° dibujado a mano en canvas 2D, sin perspectiva, para que las piezas no se deformen al girar, y respeta `prefers-reduced-motion` (aparece ya afuera y ordenado).
 - **Portadas dibujadas por código** en lugar de imágenes de stock, una por proyecto y relacionadas con su tema. Las mismas funciones de dibujo, congeladas en un cuadro, generan la portada para redes sociales ([ADR 0006](docs/decisions/0006-portadas-dibujadas-por-codigo.md)).
 - **El grafo de contacto** reemplazó a una nebulosa WebGL que se veía distinta en cada computadora: el canvas 2D se ve igual en todas y pesa mucho menos.
 - **Rendimiento en celular cuidado:** las animaciones se pausan fuera de pantalla y respetan `prefers-reduced-motion`, y el grafo de contacto baja a 30 fps en pantallas chicas.
@@ -189,7 +189,7 @@ dereckmendez.com/
 │   ├── layouts/                 # BaseLayout (meta, tema, idioma) y ProjectLayout
 │   ├── lib/                     # Helpers puros con tests (fechas, idiomas, experiencia, portadas…)
 │   ├── pages/                   # Wrappers delgados por ruta; es/ replica las rutas en español
-│   ├── scripts/                 # TypeScript plano de la interactividad (esfera, portadas, grafo…)
+│   ├── scripts/                 # TypeScript plano de la interactividad (cubo del hero, portadas, grafo…)
 │   └── styles/global.css        # Tokens de diseño y ambos temas
 ├── tests/
 │   ├── unit/  content/          # Vitest

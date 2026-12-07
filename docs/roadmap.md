@@ -45,22 +45,23 @@ Plan de 5 fases acordado el 2026-11-17.
 
 ### Hero
 
-- [ ] Reemplazar la esfera de constelación. Estado: Dereck eligió explorar un **cubo Rubik
-      "del caos al orden"** (concepto A) combinado con un grafo tipo Obsidian que se
-      transforma en el cubo (concepto C). Hubo un prototipo local (canvas 2D, 27 piezas,
-      arrastre, mezclar/resolver rebobinando movimientos) que no está en el repo: hay que
-      rehacerlo. Frases candidatas: "Todo caos tiene un método." / "Datos desordenados,
-      decisiones claras." / "Le encuentro el orden a los datos."
-- Reglas de Dereck para el hero (2026-11-15):
-  - Layout como `desing_reference/elements/X.jpg`: titular centrado (frase **nueva**;
-    "Convierto datos en decisiones de negocio" le parece genérica), descripción, botones
-    centrados debajo y el objeto interactivo centrado **arriba** del texto; un solo degradado
-    de fondo (sin rayas verticales); nav extendido a todo el ancho.
+- [ ] Hero nuevo (2026-12-06, en revisión): cubo Rubik de vidrio que sale de una **pared de
+      cubos punteados** en isométrico de 30° (referencia "The Lambda deep learning blog (5)" en
+      `desing_reference/elements/`), se ordena solo y gira lento; texto a la izquierda, pared a
+      todo el ancho. Frase elegida: "Datos complejos, decisiones simples." (párrafo sin cambios).
+      La maqueta con la alternativa de **pirámide** (referencia 8) quedó guardada en
+      `desing_reference/prototipos/hero-cubo-pared-y-piramide/` para otra sección.
+- Reglas de Dereck para el hero (actualizadas 2026-12-06):
+  - Texto a la izquierda dentro del contenedor, cubos a la derecha; la pared cruza la pantalla
+    en diagonal y el texto va en el espacio libre. Reemplaza el layout centrado de X.jpg.
   - Interactivo y distintivo, no un fondo que "solo se mueve". Cada elemento con intención,
     relacionado con su historia.
+  - Cubo sin datos (conceptual): nada de números ni etiquetas. Colores del Rubik adaptados al
+    sitio, vidrio esmerilado con opacidad pareja (sin degradados), sin flotar.
 - Ya rechazados, no volver a proponer: hero tipo dashboard con KPIs, flujo pregunta →
   decisión, retrato + chips, grilla de 90 países, esfera con nodos de analista (ronda 1);
   "Horizonte de datos", reporte en vidrio, gráfico combinado, reporte sobre rayas (ronda 2).
+  Cubo OLAP con números y etiquetas de dimensiones sobre sus caras (ronda 3: "ensucia").
 
 ### Sobre mí
 

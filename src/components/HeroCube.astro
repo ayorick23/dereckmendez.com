@@ -1,0 +1,79 @@
+---
+import type { UICopy } from "../content/i18n/types";
+
+interface Props {
+  ui: UICopy;
+}
+
+const { ui } = Astro.props;
+const copy = ui.hero.cube;
+---
+
+<!--
+  The canvases cover the whole hero (the dotted wall crosses the screen); the slot only marks where
+  the cube rests, so its position and size are decided here in CSS, not in the script.
+-->
+<canvas data-cube-bg aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
+<!-- The color blobs sit over the wall (tinting its cubes) and under the Rubik's cube. -->
+<div class="dm-hero-aurora pointer-events-none absolute inset-0" aria-hidden="true"></div>
+<canvas data-cube-canvas aria-hidden="true" class="absolute inset-0 h-full w-full touch-pan-y select-none"></canvas>
+
+<div
+  data-cube-slot
+  role="group"
+  aria-label={copy.label}
+  class="pointer-events-none relative z-10 h-[360px] w-full self-center lg:h-[min(56vh,480px)]"
+>
+  <div
+    data-cube-controls
+    class="pointer-events-auto absolute top-0 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2"
+  >
+    <p
+      data-cube-hint
+      class="font-mono text-[10.5px] tracking-[0.04em] whitespace-nowrap text-ink-3 opacity-0 transition-opacity duration-500"
+    >
+      {copy.hint}
+    </p>
+    <div class="flex gap-1.5">
+      <button type="button" data-cube-scramble class="dm-cube-btn">
+        {copy.scramble}
+      </button>
+      <button type="button" data-cube-solve class="dm-cube-btn">
+        {copy.solve}
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .dm-hero-aurora {
+    background: var(--gradient-aurora, none);
+    filter: blur(50px);
+  }
+  .dm-cube-btn {
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+    background: var(--veil);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      opacity 0.3s ease;
+  }
+  .dm-cube-btn:hover,
+  .dm-cube-btn:focus-visible {
+    color: var(--accent);
+    border-color: var(--accent);
+    outline: none;
+  }
+  .dm-cube-btn:disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+</style>

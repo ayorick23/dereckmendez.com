@@ -49,6 +49,17 @@
   --nebula-cloud-2: rgba(155, 124, 255, 0.42);
   --nebula-cloud-3: rgba(91, 140, 255, 0.3);
   --nebula-cloud-4: rgba(155, 124, 255, 0.24);
+  /* Hero Rubik's cube: the six faces in the classic layout (red/orange, white/yellow, green/blue),
+     adapted to the site; the frosted glass behind each piece; the dotted wall it slides out of. */
+  --cube-px: #ef4d56;
+  --cube-nx: #ff8a50;
+  --cube-py: #b0bacb;
+  --cube-ny: #ffd36a;
+  --cube-pz: #3ee6a0;
+  --cube-nz: #4cc9f0;
+  --cube-glass: rgba(14, 16, 24, 0.6);
+  --cube-face-alpha: 0.55;
+  --cube-lattice: rgba(180, 190, 208, 0.55);
 }
 
 :root[data-theme="light"] {
@@ -82,6 +93,16 @@
   --nebula-cloud-2: rgba(255, 110, 165, 0.42);
   --nebula-cloud-3: rgba(122, 85, 234, 0.4);
   --nebula-cloud-4: rgba(56, 96, 230, 0.32);
+  --cube-px: #d42a35;
+  --cube-nx: #f0743c;
+  --cube-py: #8a94a6;
+  --cube-ny: #e9a820;
+  --cube-pz: #18b77a;
+  --cube-nz: #1fa3d6;
+  /* Light glass would wash the colors out: a barely tinted base and denser faces keep them vivid. */
+  --cube-glass: rgba(228, 232, 240, 0.4);
+  --cube-face-alpha: 0.88;
+  --cube-lattice: rgba(60, 70, 92, 0.42);
   --gradient-aurora:
     radial-gradient(38% 42% at 82% 18%, rgba(255, 165, 110, 0.32), transparent 70%),
     radial-gradient(34% 38% at 58% 46%, rgba(255, 110, 165, 0.22), transparent 70%),
@@ -505,7 +526,7 @@
   }
 }
 
-/* Hero GitHub/LinkedIn icons — same pulsing-glow language as the constellation stars */
+/* Pulsing glow of the badges next to the home page photo. */
 @keyframes dm-star-glow {
   0%,
   100% {
@@ -513,17 +534,6 @@
   }
   50% {
     box-shadow: 0 0 0 6px var(--accent-soft);
-  }
-}
-.dm-hero-social {
-  animation: dm-star-glow 3.2s ease-in-out infinite;
-}
-.dm-hero-social:nth-child(2) {
-  animation-delay: 0.6s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .dm-hero-social {
-    animation: none;
   }
 }
 

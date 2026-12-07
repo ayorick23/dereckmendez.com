@@ -36,5 +36,4 @@ Proyectos existentes:
    `COVER_TINTS`, enum de `content.config.ts`, `renderProjectCard()` en el generador). Propón
    2–3 conceptos con una recomendación antes de dibujar.
 5. `npm run generate:og` y setear `ogImage` en ambos idiomas.
-6. Si el proyecto aparece en la esfera del hero, súmalo al nodo en `src/data/constellation.ts`.
-7. `/verificar`. Muestra el resultado y espera la revisión antes de commitear.
+6. `/verificar`. Muestra el resultado y espera la revisión antes de commitear.
