@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { exists, readProjects } from "./helpers";
+import { exists } from "./helpers";
 import { certificates } from "../../src/data/certificates";
-import { constellationEdges, constellationNodes } from "../../src/data/constellation";
 import { educationMilestones } from "../../src/data/education";
-import { toolGroups } from "../../src/data/tools";
 import { en } from "../../src/content/i18n/en";
 import { es } from "../../src/content/i18n/es";
 import { monthIndex } from "../../src/lib/dates";
@@ -73,24 +71,5 @@ describe("education milestones", () => {
     for (const m of educationMilestones) expect(m.date, m.id).toMatch(YEAR_MONTH);
     const months = educationMilestones.map((m) => monthIndex(m.date));
     expect(months).toEqual([...months].sort((a, b) => a - b));
-  });
-});
-
-describe("hero constellation", () => {
-  const toolNames = toolGroups.flatMap((g) => g.tools.map((t) => t.name));
-  const slugs = readProjects("en").map((p) => p.slug);
-
-  it.each(constellationNodes.map((n) => [n.id, n] as const))("%s references real tools and projects", (id, node) => {
-    for (const tool of node.tools) expect(toolNames, `${id} → ${tool}`).toContain(tool);
-    for (const project of node.projects) expect(slugs, `${id} → ${project}`).toContain(project);
-    expect(en.hero.constellation[id].label).toBeTruthy();
-    expect(es.hero.constellation[id].label).toBeTruthy();
-  });
-
-  it("only connects existing nodes", () => {
-    for (const [a, b] of constellationEdges) {
-      expect(constellationNodes[a]).toBeDefined();
-      expect(constellationNodes[b]).toBeDefined();
-    }
   });
 });

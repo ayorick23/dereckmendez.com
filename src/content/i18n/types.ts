@@ -1,4 +1,3 @@
-import type { ConstellationNodeId } from "../../data/constellation";
 import type { ToolGroupKey } from "../../data/tools";
 import type { Discipline } from "../../data/disciplines";
 import type { CertificateCategory } from "../../data/certificates";
@@ -74,14 +73,14 @@ export interface UICopy {
     subtitle: string;
     ctaPrimary: string;
     ctaSecondary: string;
-    constellation: Record<ConstellationNodeId, { label: string; description: string }>;
-    constellationPanel: {
-      kicker: string;
-      tools: string;
-      projects: string;
-      close: string;
-      /** Accessible name for the whole interactive sphere. */
-      sphereLabel: string;
+    /** The hero's Rubik's cube that slides out of the dotted wall. */
+    cube: {
+      /** Accessible name for the interactive canvas. */
+      label: string;
+      scramble: string;
+      solve: string;
+      /** Shown under the cube for good once it has come out and sorted itself. */
+      hint: string;
     };
   };
   work: {

@@ -39,45 +39,18 @@ export const en: UICopy = {
   },
   hero: {
     kicker: "DATA ANALYTICS · BI · MACHINE LEARNING",
-    titleLead: "Turning",
-    titleAccent: "data",
-    titleTail: "into business decisions.",
+    titleLead: "Complex data,",
+    titleAccent: "simple",
+    titleTail: "decisions.",
     subtitle:
       "Data analyst with a business background. I use SQL, Python and Power BI to understand what's happening and communicate it clearly, and when the problem calls for it, I take the analysis to reproducible Machine Learning models.",
     ctaPrimary: "Explore my work",
     ctaSecondary: "About me",
-    constellation: {
-      machineLearning: {
-        label: "Machine Learning",
-        description: "Building predictive models that support real-world decisions.",
-      },
-      dataScience: {
-        label: "Data Science",
-        description: "Turning questions into evidence through data, statistics and modelling.",
-      },
-      dataAnalytics: {
-        label: "Data Analytics",
-        description: "Finding the patterns that help people understand what is happening.",
-      },
-      mlops: {
-        label: "MLOps",
-        description: "Making machine learning reproducible, maintainable and ready for production.",
-      },
-      peopleAnalytics: {
-        label: "People Analytics",
-        description: "Unlocking insights from workforce data to drive better talent decisions.",
-      },
-      python: {
-        label: "Python",
-        description: "My main tool for exploring data and building solutions.",
-      },
-    },
-    constellationPanel: {
-      kicker: "Focus area",
-      tools: "Tools",
-      projects: "Related projects",
-      close: "Close",
-      sphereLabel: "Interactive sphere of focus areas — drag to rotate, select a node to see details",
+    cube: {
+      label: "Interactive Rubik's cube: drag to turn it, or scramble and sort it with the buttons below.",
+      scramble: "Scramble",
+      solve: "Sort",
+      hint: "Drag a piece to turn its layer",
     },
   },
   work: {

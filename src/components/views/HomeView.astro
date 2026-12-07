@@ -2,7 +2,7 @@
 import Arrow from "../Arrow.astro";
 import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
-import Constellation from "../Constellation.astro";
+import HeroCube from "../HeroCube.astro";
 import ProjectGrid from "../ProjectGrid.astro";
 import CapabilityIllustration from "../CapabilityIllustration.astro";
 import ExperienceGantt from "../ExperienceGantt.astro";
@@ -27,46 +27,47 @@ const toolFilters = [
 ];
 ---
 
-<section class="relative mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-10 px-8 pt-[150px] pb-[70px] min-h-screen md:grid-cols-[repeat(auto-fit,minmax(420px,1fr))]">
-  <div class="hero-aurora pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
-  <div class="max-w-[560px]">
-    <div class="mb-[26px] flex items-center gap-[10px]">
-      <span class="h-[5px] w-[5px] rounded-full bg-accent" style="box-shadow: 0 0 12px var(--accent)"></span>
-      <span class="font-mono text-[11px] tracking-[0.1em] text-ink-2">{ui.hero.kicker}</span>
-    </div>
-    <h1 class="mb-[26px] animate-[fade-up_0.6s_ease_0.15s_both] text-[clamp(2.4rem,5.4vw,4.1rem)] leading-[1.06] font-light tracking-[-0.03em] text-wrap-balance">
-      <span class="sr-only">Dereck Mendez — </span>
-      {ui.hero.titleLead} <span class="font-semibold">{ui.hero.titleAccent}</span>{" "}
-      <span class="font-semibold text-accent">{ui.hero.titleTail}</span>
-    </h1>
-    <p class="mb-[38px] max-w-[430px] animate-[fade-up_0.6s_ease_0.3s_both] text-[16.5px] leading-[1.62] text-ink-2">
-      {ui.hero.subtitle}
-    </p>
-    <div class="flex flex-wrap items-center gap-3 animate-[fade-up_0.6s_ease_0.45s_both]">
-      <Button href="#work" variant="primary">
-        {ui.hero.ctaPrimary} <Arrow class="opacity-60" />
-      </Button>
-      <Button href="#about" variant="secondary">
-        {ui.hero.ctaSecondary}
-      </Button>
-      <div class="ml-1 flex items-center gap-[10px]">
-        {heroSocials.map((link) => (
-          <a
-            href={link.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={socialLabels[link.id]}
-            aria-label={socialLabels[link.id]}
-            class="dm-hero-social flex h-11 w-11 items-center justify-center rounded-full border border-line-2 text-ink-2 transition-colors duration-200 ease-out hover:border-accent hover:text-accent"
-          >
-            <Icon name={link.icon} class="h-[19px] w-[19px]" />
-          </a>
-        ))}
+<section class="relative overflow-hidden">
+  <div class="mx-auto grid min-h-screen max-w-[1240px] grid-cols-1 items-center gap-8 px-8 pt-[130px] pb-[60px] lg:grid-cols-[1.15fr_1fr] lg:pt-[110px]">
+    <div class="relative z-10 max-w-[620px]">
+      <div class="mb-[26px] flex items-center gap-[10px]">
+        <span class="h-[5px] w-[5px] rounded-full bg-accent" style="box-shadow: 0 0 12px var(--accent)"></span>
+        <span class="font-mono text-[11px] tracking-[0.1em] text-ink-2">{ui.hero.kicker}</span>
+      </div>
+      <h1 class="mb-[26px] animate-[fade-up_0.6s_ease_0.15s_both] text-[clamp(2.4rem,5.2vw,4.1rem)] leading-[1.06] font-light tracking-[-0.03em] text-wrap-balance">
+        <span class="sr-only">Dereck Mendez — </span>
+        {ui.hero.titleLead} <span class="font-semibold">{ui.hero.titleAccent}</span>{" "}
+        <span class="font-semibold text-accent">{ui.hero.titleTail}</span>
+      </h1>
+      <p class="mb-[38px] max-w-[520px] animate-[fade-up_0.6s_ease_0.3s_both] text-[16.5px] leading-[1.62] text-ink-2">
+        {ui.hero.subtitle}
+      </p>
+      <div class="flex flex-wrap items-center gap-3 animate-[fade-up_0.6s_ease_0.45s_both]">
+        <Button href="#work" variant="primary">
+          {ui.hero.ctaPrimary} <Arrow class="opacity-60" />
+        </Button>
+        <Button href="#about" variant="secondary">
+          {ui.hero.ctaSecondary}
+        </Button>
+        <div class="ml-1 flex items-center gap-[10px]">
+          {heroSocials.map((link) => (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={socialLabels[link.id]}
+              aria-label={socialLabels[link.id]}
+              class="flex h-11 w-11 items-center justify-center rounded-full border border-line-2 text-ink-2 transition-colors duration-200 ease-out hover:border-accent hover:text-accent"
+            >
+              <Icon name={link.icon} class="h-[19px] w-[19px]" />
+            </a>
+          ))}
+        </div>
       </div>
     </div>
-  </div>
 
-  <Constellation ui={ui} />
+    <HeroCube ui={ui} />
+  </div>
 </section>
 
 <section id="about" data-reveal class="mx-auto max-w-[1240px] px-8 py-[60px] scroll-mt-[100px]">
@@ -360,11 +361,11 @@ const toolFilters = [
 </section>
 
 <script>
-  import { initConstellation } from "../../scripts/constellation";
+  import { initHeroCube } from "../../scripts/hero-cube";
   import { initContactGraph } from "../../scripts/contact-graph";
   import { initToolsFilter } from "../../scripts/tools";
   import { initCapabilities } from "../../scripts/capabilities";
-  document.addEventListener("astro:page-load", initConstellation);
+  document.addEventListener("astro:page-load", initHeroCube);
   document.addEventListener("astro:page-load", initContactGraph);
   document.addEventListener("astro:page-load", initToolsFilter);
   document.addEventListener("astro:page-load", initCapabilities);
@@ -403,12 +404,7 @@ const toolFilters = [
     }
   }
 
-  .hero-aurora {
-    background: var(--gradient-aurora, none);
-    filter: blur(50px);
-  }
-
-  /* About photo — same float/glow language as the hero social icons. */
+  /* About photo badges: floating with a pulsing glow. */
   .dm-photo-arc {
     opacity: 0.8;
   }
