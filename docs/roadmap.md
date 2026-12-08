@@ -51,6 +51,12 @@ Plan de 5 fases acordado el 2026-11-17.
       todo el ancho. Frase elegida: "Datos complejos, decisiones simples." (párrafo sin cambios).
       La maqueta con la alternativa de **pirámide** (referencia 8) quedó guardada en
       `desing_reference/prototipos/hero-cubo-pared-y-piramide/` para otra sección.
+- [x] **Rendimiento en móvil** (2026-12-07, validado por Dereck en su celular): medido con CPU
+      limitada, el cuello de botella era pintar píxeles, no el JavaScript ni el esmerilado
+      (~10 %). Se bajó la densidad del canvas del cubo a 1.5× en pantallas < 1024 px, el vidrio
+      se rellena con un patrón en vez de recorte + copia por pieza, y el giro automático va a
+      30 fps en móvil. De 15 a ~23 fps en el peor caso emulado. Si vuelve a hacer falta: las
+      líneas de contorno y brillo son lo que más pesa ahora, y el canvas aún cubre todo el hero.
 - Reglas de Dereck para el hero (actualizadas 2026-12-06):
   - Texto a la izquierda dentro del contenedor, cubos a la derecha; la pared cruza la pantalla
     en diagonal y el texto va en el espacio libre. Reemplaza el layout centrado de X.jpg.
@@ -65,8 +71,17 @@ Plan de 5 fases acordado el 2026-11-17.
 
 ### Sobre mí
 
-- [ ] Rediseño: quitar el efecto de vinilos de los certificados (ya no le gusta) y sumar
-      información más relevante.
+- [ ] Hero de la página (decidido 2026-12-06): usar la **pirámide de cubos punteados** de la
+      maqueta `desing_reference/prototipos/hero-cubo-pared-y-piramide/` (isométrico de 30°, el
+      cubo sube desde el hueco central), más otros elementos por definir. Las dos propuestas
+      anteriores (A: carrusel de tarjetas detrás de la foto; B: cifras a los lados) no
+      convencieron: siguen sin commit en la carpeta y se descartan al rehacer el hero.
+- [ ] Rediseño del resto de la página:
+  - Quitar la línea de tiempo de la formación universitaria: ya está en Experiencia.
+  - Agregar otros elementos (por definir con Dereck).
+  - Cambiar cómo se muestran los certificados (sin el efecto de vinilos, que ya no le gusta).
+  - Actualizar el listado: Dereck hizo más cursos; pedirle los datos y el PDF de cada uno
+    (`/nuevo-certificado`).
 - [ ] Usar ahí los elementos de identidad de Dereck que no van en el hero: nodos y conexiones
       (Obsidian), LEGO y rompecabezas, videojuegos de pelea retro en pixel art (idea: una
       pantalla de selección de personaje). Espacio/estrellas le gusta pero lo ve "quemado".
@@ -75,6 +90,19 @@ Plan de 5 fases acordado el 2026-11-17.
       del curso, salvo Cisco, que sale del diploma).
 - [ ] Nombre oficial del título técnico (provisional: "Técnico en Desarrollo de Software y
       Ciencia de Datos", en `about.education.milestones.technician`).
+
+### Proyectos
+
+- [ ] En cada caso de estudio, mostrar las tecnologías usadas como **carrusel de íconos con
+      nombre**, reutilizando la idea de la cinta de herramientas de la página de inicio
+      (`dm-marquee` en `HomeView.astro`), para que se vea más interactivo.
+
+### Animaciones al hacer scroll
+
+- [ ] Las animaciones de entrada del contenido bajo el hero casi no se notan al hacer scroll:
+      probablemente son demasiado rápidas o se disparan antes de que el elemento esté en
+      pantalla. Revisar `src/scripts/reveal.ts` (`data-reveal`): umbral de visibilidad, retraso
+      y duración.
 
 ### Contacto
 
