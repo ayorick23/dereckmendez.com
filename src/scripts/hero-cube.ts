@@ -47,6 +47,11 @@ const SCRAMBLE_MOVES = 18;
 /** How far the pieces spread apart in the exploded view (1 = touching grid). */
 const EXPLODE_SPREAD = 0.55;
 const LONG_PRESS_MS = 450;
+/** Phones: the cube's canvas is capped at this pixel density and the idle spin at 30 fps. */
+const SMALL_MAX_DPR = 1.5;
+const SMALL_FRAME_MS = 1000 / 30;
+/** Arcs of the rounded outlines become straight segments of at most this angle. */
+const ARC_STEP = Math.PI / 12;
 
 function rot(axis: number, a: number): Mat {
   const c = Math.cos(a);
@@ -230,6 +235,39 @@ function convexHull(points: Pt[]): Pt[] {
   return lower.slice(0, -1).concat(upper.slice(0, -1));
 }
 
+/** Sutherland-Hodgman against a convex polygon: the piece's faces cut to its rounded outline. */
+function clipToConvex(subject: Pt[], clip: Pt[]): Pt[] {
+  let area = 0;
+  for (let i = 0; i < clip.length; i++) {
+    const a = clip[i];
+    const b = clip[(i + 1) % clip.length];
+    area += a[0] * b[1] - b[0] * a[1];
+  }
+  const sign = area < 0 ? -1 : 1;
+  let out = subject;
+  for (let i = 0; i < clip.length && out.length; i++) {
+    const a = clip[i];
+    const b = clip[(i + 1) % clip.length];
+    // A zero-length edge has no direction: its side test would be noise and could cut everything.
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-6) continue;
+    const side = (p: Pt) => sign * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]));
+    const input = out;
+    out = [];
+    for (let j = 0; j < input.length; j++) {
+      const p = input[j];
+      const q = input[(j + 1) % input.length];
+      const sp = side(p);
+      const sq = side(q);
+      if (sp >= 0) out.push(p);
+      if (sp >= 0 !== sq >= 0) {
+        const t = sp / (sp - sq);
+        out.push([lerp(p[0], q[0], t), lerp(p[1], q[1], t)]);
+      }
+    }
+  }
+  return out;
+}
+
 function pointInPolygon(x: number, y: number, pts: Pt[]) {
   let inside = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -272,12 +310,16 @@ export function initHeroCube() {
   const controller = new AbortController();
   const { signal } = controller;
   const blurBg = document.createElement("canvas");
+  let glassPattern: CanvasPattern | null = null;
 
   // ---- Layout ----------------------------------------------------------------------------------
 
   let W = 0;
   let H = 0;
+  /** The wall's density (drawn once) and the cube's (redrawn every frame, so capped on phones). */
   let dpr = 1;
+  let cubeDpr = 1;
+  let small = false;
   let unit = 60;
   let anchor: Pt = [0, 0];
   /** Scene point that lands on the slot's center: the wall on wide screens, the cube on narrow ones. */
@@ -294,12 +336,14 @@ export function initHeroCube() {
     W = r.width;
     H = r.height;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    for (const c of [bg!, cv!]) {
-      c.width = Math.round(W * dpr);
-      c.height = Math.round(H * dpr);
-    }
+    small = W < 1024;
+    cubeDpr = small ? Math.min(dpr, SMALL_MAX_DPR) : dpr;
+    bg!.width = Math.round(W * dpr);
+    bg!.height = Math.round(H * dpr);
+    cv!.width = Math.round(W * cubeDpr);
+    cv!.height = Math.round(H * cubeDpr);
     // Below the two-column layout the cube is centered on its own; leave room below it for the buttons.
-    origin = W < 1024 ? CUBE_END : SCENE_ORIGIN;
+    origin = small ? CUBE_END : SCENE_ORIGIN;
     anchor = [s.left - r.left + s.width / 2, s.top - r.top + (s.height - 36) / 2];
     unit = Math.min(s.width, s.height - 36) / 6.6;
     // The buttons follow the cube's resting point, wherever the socket is.
@@ -387,7 +431,7 @@ export function initHeroCube() {
     bctx!.setLineDash([]);
 
     // On narrow screens the wall rises behind the copy: fade it out up there.
-    if (W < 1024) {
+    if (small) {
       bctx!.globalCompositeOperation = "destination-in";
       const fadeTo = anchor[1] - unit * 2.5;
       const g = bctx!.createLinearGradient(0, fadeTo - unit * 3, 0, fadeTo);
@@ -398,13 +442,17 @@ export function initHeroCube() {
       bctx!.globalCompositeOperation = "source-over";
     }
 
-    blurBg.width = bg!.width;
-    blurBg.height = bg!.height;
+    // At the cube's density, so the pattern lands 1:1 on its pixels with no resampling.
+    blurBg.width = cv!.width;
+    blurBg.height = cv!.height;
     const b2 = blurBg.getContext("2d");
     if (b2) {
-      b2.filter = `blur(${Math.round(7 * dpr)}px)`;
-      b2.drawImage(bg!, 0, 0);
+      b2.filter = `blur(${Math.round(7 * cubeDpr)}px)`;
+      b2.drawImage(bg!, 0, 0, blurBg.width, blurBg.height);
     }
+    // Filling each piece with this pattern is far cheaper than clipping to it and copying the wall.
+    glassPattern = ctx!.createPattern(blurBg, "no-repeat");
+    glassPattern?.setTransform(new DOMMatrix().scale(1 / cubeDpr));
   }
 
   // ---- The Rubik's cube ------------------------------------------------------------------------
@@ -755,7 +803,8 @@ export function initHeroCube() {
 
   // ---- Drawing ---------------------------------------------------------------------------------
 
-  function roundedHullPath(hull: Pt[], R: number) {
+  /** The hull grown by R, as points: arcs become short segments so faces can be cut to it. */
+  function roundedOutline(hull: Pt[], R: number): Pt[] {
     const n = hull.length;
     const cx = hull.reduce((s, p) => s + p[0], 0) / n;
     const cy = hull.reduce((s, p) => s + p[1], 0) / n;
@@ -770,21 +819,25 @@ export function initHeroCube() {
       }
       return [nx, ny];
     });
-    ctx!.beginPath();
-    ctx!.moveTo(hull[0][0] + normals[0][0] * R, hull[0][1] + normals[0][1] * R);
+    const out: Pt[] = [[hull[0][0] + normals[0][0] * R, hull[0][1] + normals[0][1] * R]];
     for (let i = 0; i < n; i++) {
       const q = hull[(i + 1) % n];
       const n0 = normals[i];
       const n1 = normals[(i + 1) % n];
-      ctx!.lineTo(q[0] + n0[0] * R, q[1] + n0[1] * R);
+      out.push([q[0] + n0[0] * R, q[1] + n0[1] * R]);
       const a0 = Math.atan2(n0[1], n0[0]);
-      const a1 = Math.atan2(n1[1], n1[0]);
-      let d = a1 - a0;
+      let d = Math.atan2(n1[1], n1[0]) - a0;
       while (d <= -Math.PI) d += 2 * Math.PI;
       while (d > Math.PI) d -= 2 * Math.PI;
-      ctx!.arc(q[0], q[1], R, a0, a1, d < 0);
+      const steps = Math.ceil(Math.abs(d) / ARC_STEP);
+      for (let k = 1; k <= steps; k++) {
+        const a = a0 + (d * k) / steps;
+        out.push([q[0] + Math.cos(a) * R, q[1] + Math.sin(a) * R]);
+      }
     }
-    ctx!.closePath();
+    // The last arc ends where the outline started.
+    out.pop();
+    return out;
   }
 
   function polygon(pts: Pt[]) {
@@ -848,31 +901,21 @@ export function initHeroCube() {
     const edgeLight = mixWhite(edge, 0.45);
     const R = ROUND * unit;
 
-    ctx!.save();
-    roundedHullPath(hull, R);
-    ctx!.clip();
-    // Frosted glass: the wall behind the piece, blurred (only the piece's own box is copied).
-    let x0 = Infinity;
-    let y0 = Infinity;
-    let x1 = -Infinity;
-    let y1 = -Infinity;
-    for (const [x, y] of hull) {
-      x0 = Math.min(x0, x);
-      y0 = Math.min(y0, y);
-      x1 = Math.max(x1, x);
-      y1 = Math.max(y1, y);
+    // Frosted glass: the blurred wall behind the piece, then its tint.
+    const outline = roundedOutline(hull, R);
+    polygon(outline);
+    if (glassPattern) {
+      ctx!.fillStyle = glassPattern;
+      ctx!.fill();
     }
-    const sx = Math.max(0, Math.floor((x0 - R) * dpr));
-    const sy = Math.max(0, Math.floor((y0 - R) * dpr));
-    const sw = Math.min(blurBg.width - sx, Math.ceil((x1 - x0 + 2 * R) * dpr) + 2);
-    const sh = Math.min(blurBg.height - sy, Math.ceil((y1 - y0 + 2 * R) * dpr) + 2);
-    if (sw > 0 && sh > 0) ctx!.drawImage(blurBg, sx, sy, sw, sh, sx / dpr, sy / dpr, sw / dpr, sh / dpr);
     ctx!.fillStyle = rgba(colors.glass, colors.glass[3] * Math.min(1, a));
     ctx!.fill();
 
     // Flat color: same density on every face, whatever way the piece turns.
     for (const f of front) {
-      polygon(f.pts);
+      const pts = clipToConvex(f.pts, outline);
+      if (pts.length < 3) continue;
+      polygon(pts);
       ctx!.fillStyle =
         f.sticker < 0
           ? rgba(colors.glass, Math.min(1, colors.glass[3] * a))
@@ -909,9 +952,8 @@ export function initHeroCube() {
         ctx!.stroke();
       }
     }
-    ctx!.restore();
 
-    roundedHullPath(hull, R);
+    polygon(outline);
     ctx!.strokeStyle = rgba(edge, 0.28 * a);
     ctx!.lineWidth = c === hovered ? 9 : 5;
     ctx!.stroke();
@@ -923,7 +965,7 @@ export function initHeroCube() {
   }
 
   function draw() {
-    ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx!.setTransform(cubeDpr, 0, 0, cubeDpr, 0, 0);
     ctx!.clearRect(0, 0, W, H);
     if (!colors.faces.length) return;
 
@@ -978,8 +1020,26 @@ export function initHeroCube() {
   let running = false;
   let inView = true;
   let last = 0;
+  let drawnRetreat = -1;
 
   function frame(time: number) {
+    // On phones, the slow idle spin alone runs at 30 fps; anything the user does stays at full rate.
+    const idleSpinOnly =
+      small &&
+      phase === "ready" &&
+      !current &&
+      !queue.length &&
+      !drag &&
+      !manual &&
+      celebrateT < 0 &&
+      explode === (exploded ? 1 : 0) &&
+      Math.abs(velX) + Math.abs(velY) <= 1e-5 &&
+      retreat === drawnRetreat;
+    if (idleSpinOnly && last && time - last < SMALL_FRAME_MS) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    drawnRetreat = retreat;
     const dt = last ? Math.min(50, time - last) : 16;
     last = time;
 
