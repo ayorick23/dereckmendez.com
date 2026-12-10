@@ -642,22 +642,72 @@ body {
   z-index: 0;
 }
 
-/* Reveal-on-scroll target state; JS flips this to visible via IntersectionObserver */
-[data-reveal] {
+/* Reveal-on-scroll (reveal.ts): hidden until in view, then a keyframe rise. A keyframe on the
+   `translate` property with backwards fill leaves no trace once it ends, so the elements' own
+   hover transitions keep working; reveal.ts staggers them with animation-delay. */
+[data-reveal],
+[data-reveal-children] > * {
   opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity 0.7s cubic-bezier(0.2, 0.7, 0.3, 1),
-    transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
-[data-reveal].is-visible {
+[data-reveal].is-visible,
+[data-reveal-children] > .is-visible {
   opacity: 1;
-  transform: none;
+  animation: dm-reveal 1s cubic-bezier(0.33, 1, 0.68, 1) backwards;
 }
-@media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
+[data-reveal-children="side"] > .is-visible {
+  --side-trip: min(60vw, 720px);
+  animation: dm-reveal-side 1.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+/* Single column: a longer trip would widen the page while the cards are on their way. */
+@media (max-width: 1023px) {
+  [data-reveal-children="side"] > .is-visible {
+    --side-trip: 8vw;
+  }
+}
+@keyframes dm-reveal {
+  from {
+    opacity: 0;
+    translate: 0 56px;
+  }
+}
+/* A long trip from near the right edge, visible early so the cards are seen travelling into
+   place one behind the other. */
+@keyframes dm-reveal-side {
+  from {
+    opacity: 0;
+    translate: var(--side-trip) 0;
+  }
+  30% {
     opacity: 1;
-    transform: none;
+  }
+}
+
+/* Headings split into words: the heading itself just appears, its words rise in turn. */
+[data-reveal-words].is-visible {
+  animation: none;
+}
+.dm-word {
+  display: inline-block;
+}
+[data-reveal-words].is-visible .dm-word {
+  animation: dm-word 0.8s cubic-bezier(0.33, 1, 0.68, 1) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + var(--i, 0) * 70ms);
+}
+@keyframes dm-word {
+  from {
+    opacity: 0;
+    translate: 0 0.45em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  [data-reveal-children] > *,
+  [data-reveal].is-visible,
+  [data-reveal-children] > .is-visible,
+  [data-reveal-words].is-visible .dm-word {
+    opacity: 1;
+    animation: none;
   }
 }
 

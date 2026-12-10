@@ -99,10 +99,24 @@ Plan de 5 fases acordado el 2026-11-17.
 
 ### Animaciones al hacer scroll
 
-- [ ] Las animaciones de entrada del contenido bajo el hero casi no se notan al hacer scroll:
-      probablemente son demasiado rápidas o se disparan antes de que el elemento esté en
-      pantalla. Revisar `src/scripts/reveal.ts` (`data-reveal`): umbral de visibilidad, retraso
-      y duración.
+Inspiradas en el pin que eligió Dereck (https://ca.pinterest.com/pin/314477986505471852/); se
+evalúan una por una. Primera tanda cerrada el 2026-12-10 (rama `feat/animacion-cascada`).
+
+- [x] Las entradas casi no se notaban: ahora el contenido sube 56 px en 1 s al pasar el 85 % de
+      la pantalla, con 90 ms entre elementos (`data-reveal`, `data-reveal-children` en
+      `src/scripts/reveal.ts`).
+- [x] Títulos palabra por palabra (`data-reveal-words`, 70 ms por palabra).
+- [x] Tarjetas en fila desde la derecha (`data-reveal-children="side"`): recorrido largo en
+      escritorio y corto en < 1024 px, porque el largo ensancha la página. Dereck decidió **no**
+      agregar `overflow-x: clip` en `html` por ahora.
+- [ ] Tarjeta de Contacto que crece del 86 % a su tamaño con el scroll (`HomeView.astro`).
+      Hecha, falta que Dereck la valide.
+- Pendientes para otra tanda:
+  - [ ] Texto que se ilumina palabra por palabra con el scroll (una frase protagonista).
+  - [ ] Imagen que crece al entrar (foto de "Sobre mí" en el inicio, capturas de los casos).
+  - [ ] Relleno circular al pasar el cursor por las tarjetas de proyectos (opcional).
+- Descartadas: columnas verticales opuestas (no hay testimonios) y la maqueta inclinada.
+- Sin tocar todavía: la página Sobre mí (se va a rediseñar) y la de Experiencia.
 
 ### Contacto
 

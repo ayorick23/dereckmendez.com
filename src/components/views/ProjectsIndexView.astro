@@ -53,22 +53,34 @@ const techSections = [
 
 <section class="mx-auto max-w-[1240px] px-8 pt-[150px] pb-[60px]">
   <a
+    data-reveal
     href={homeHref}
     class="mb-[34px] inline-flex items-center gap-2 font-mono text-[12px] text-ink-3 transition-colors duration-200 ease-out hover:text-ink"
   >
     <Arrow dir="left" /> {ui.common.backToHome}
   </a>
-  <div class="mb-[18px] font-mono text-[10.5px] tracking-[0.1em] text-ink-2 uppercase">{ui.projects.kicker}</div>
-  <h1 class="mb-[18px] font-display text-[clamp(2.1rem,4.6vw,3.5rem)] leading-[1.08] font-light tracking-[-0.03em]">
+  <div data-reveal class="mb-[18px] font-mono text-[10.5px] tracking-[0.1em] text-ink-2 uppercase">
+    {ui.projects.kicker}
+  </div>
+  <h1
+    data-reveal-words
+    data-reveal
+    class="mb-[18px] font-display text-[clamp(2.1rem,4.6vw,3.5rem)] leading-[1.08] font-light tracking-[-0.03em]"
+  >
     {ui.projects.headingLead} <span class="font-semibold">{ui.projects.headingAccent}</span>
   </h1>
-  <p class="mb-3 max-w-[520px] font-display text-[16px] leading-[1.6] text-ink-2">{ui.projects.subtitle}</p>
-  <p class="mb-12 font-mono text-[11.5px] text-ink-3">{ui.projects.note}</p>
+  <p data-reveal class="mb-3 max-w-[520px] font-display text-[16px] leading-[1.6] text-ink-2">
+    {ui.projects.subtitle}
+  </p>
+  <p data-reveal class="mb-12 font-mono text-[11.5px] text-ink-3">
+    {ui.projects.note}
+  </p>
 
   <div data-projects-root data-label-one={f.resultOne} data-label-many={f.resultMany}>
     <div
       role="group"
       aria-label={f.label}
+      data-reveal
       class="dm-pf-panel relative z-20 mb-8 flex flex-col gap-5 rounded-[20px] border border-line bg-[image:var(--gradient-card)] p-5 lg:backdrop-blur-[18px]"
     >
       <div class="dm-pf-row">
@@ -192,7 +204,7 @@ const techSections = [
       {f.empty}
     </p>
 
-    <div class="flex flex-col gap-4">
+    <div data-reveal-children="side" class="flex flex-col gap-4">
       {projects.map((project, i) => (
         <>
           {i === firstSoftware && (
