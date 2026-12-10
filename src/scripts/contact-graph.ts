@@ -126,10 +126,10 @@ export function initContactGraph() {
   let lastTime = performance.now();
 
   function resize() {
-    const rect = container!.getBoundingClientRect();
     const dpr = small.matches ? 1 : Math.min(window.devicePixelRatio || 1, 2);
-    width = Math.max(1, rect.width);
-    height = Math.max(1, rect.height);
+    // Layout size, not the on-screen box: the card is scaled while it grows into place on scroll.
+    width = Math.max(1, container!.offsetWidth);
+    height = Math.max(1, container!.offsetHeight);
     canvas!.width = Math.round(width * dpr);
     canvas!.height = Math.round(height * dpr);
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);

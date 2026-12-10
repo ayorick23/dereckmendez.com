@@ -70,14 +70,17 @@ const toolFilters = [
   </div>
 </section>
 
-<section id="about" data-reveal class="mx-auto max-w-[1240px] px-8 py-[60px] scroll-mt-[100px]">
+<section id="about" class="mx-auto max-w-[1240px] px-8 py-[60px] scroll-mt-[100px]">
   <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-center gap-11 lg:grid-cols-[1fr_37%]">
-    <div class="max-w-[660px]">
+    <div data-reveal-children class="max-w-[660px]">
       <div class="mb-[18px] flex items-center gap-[9px]">
         <span class="h-1 w-1 rounded-full bg-accent-2"></span>
         <span class="font-mono text-[10.5px] tracking-[0.1em] text-ink-2 uppercase">{ui.nav.about}</span>
       </div>
-      <h2 class="mb-6 font-display text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.14] font-light tracking-[-0.025em]">
+      <h2
+        data-reveal-words
+        class="mb-6 font-display text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.14] font-light tracking-[-0.025em]"
+      >
         {ui.about.headingLead} <span class="font-semibold">{ui.about.headingAccent}</span>
       </h2>
       {ui.about.previewParagraphs.map((p) => (
@@ -87,7 +90,7 @@ const toolFilters = [
         {ui.about.moreLink} <Arrow class="opacity-50" />
       </Button>
     </div>
-    <div class="flex items-center justify-center py-6">
+    <div data-reveal class="flex items-center justify-center py-6">
       <div class="relative h-[280px] w-[280px]">
         <svg
           class="dm-photo-arc pointer-events-none absolute -inset-[14px] h-[calc(100%+28px)] w-[calc(100%+28px)]"
@@ -152,19 +155,23 @@ const toolFilters = [
   </div>
 </section>
 
-<section id="work" data-reveal class="mx-auto max-w-[1240px] px-8 pt-[70px] pb-10 scroll-mt-[100px]">
+<section id="work" class="mx-auto max-w-[1240px] px-8 pt-[70px] pb-10 scroll-mt-[100px]">
   <div class="mb-11 flex flex-wrap items-end justify-between gap-5">
-    <div>
+    <div data-reveal-children>
       <div class="mb-[18px] flex items-center gap-[9px]">
         <span class="h-1 w-1 rounded-full bg-accent"></span>
         <span class="font-mono text-[10.5px] tracking-[0.1em] text-ink-2 uppercase">{ui.nav.work}</span>
       </div>
-      <h2 class="max-w-xl font-display text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.14] font-light tracking-[-0.025em]">
+      <h2
+        data-reveal-words
+        class="max-w-xl font-display text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.14] font-light tracking-[-0.025em]"
+      >
         <span class="font-semibold">{ui.work.headingLead}</span> {ui.work.headingAccent}
       </h2>
       <p class="mt-3 max-w-lg font-display text-[14.5px] leading-[1.6] text-ink-2">{ui.work.description}</p>
     </div>
     <a
+      data-reveal
       href={localizePath("/projects", locale)}
       class="inline-flex items-center gap-2 border-b border-line-2 pb-1 font-display text-[13.5px] font-medium text-ink-2 transition-colors duration-200 ease-out hover:text-ink"
     >
@@ -174,19 +181,17 @@ const toolFilters = [
   <ProjectGrid projects={featuredProjects} ui={ui} locale={locale} />
 </section>
 
-<section
-  id="tools"
-  data-reveal
-  data-tools-root
-  class="mx-auto max-w-[1240px] px-8 pt-[22px] pb-[70px] scroll-mt-[100px]"
->
+<section id="tools" data-tools-root class="mx-auto max-w-[1240px] px-8 pt-[22px] pb-[70px] scroll-mt-[100px]">
   <div class="mb-7 flex flex-wrap items-end justify-between gap-5 lg:flex-nowrap">
-    <div class="min-w-0">
+    <div data-reveal-children class="min-w-0">
       <div class="mb-[18px] flex items-center gap-[9px]">
         <span class="h-1 w-1 rounded-full bg-accent"></span>
         <span class="font-mono text-[10.5px] tracking-[0.1em] text-ink-2 uppercase">{ui.nav.tools}</span>
       </div>
-      <h2 class="m-0 max-w-xl font-display text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.14] font-light tracking-[-0.025em]">
+      <h2
+        data-reveal-words
+        class="m-0 max-w-xl font-display text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.14] font-light tracking-[-0.025em]"
+      >
         {ui.tools.heading.lead} <span class="font-semibold">{ui.tools.heading.strong}</span> {ui.tools.heading.mid}{" "}
         <span class="font-semibold">{ui.tools.heading.tail}</span>
       </h2>
@@ -195,6 +200,7 @@ const toolFilters = [
       role="group"
       aria-label={ui.tools.filterLabel}
       data-tools-filter
+      data-reveal
       class="dm-tools-filter relative ml-auto flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-full border border-line bg-veil p-1 lg:backdrop-blur-[16px]"
     >
       <span data-tools-indicator aria-hidden="true" class="dm-tools-indicator"></span>
@@ -218,7 +224,10 @@ const toolFilters = [
     {toolGroups.map((group, gi) => (
       <div data-tool-group={group.key} class="dm-tool-group">
         <div class="min-h-0 overflow-hidden">
-          <div class="dm-tool-row grid grid-cols-1 items-center gap-x-9 gap-y-[18px] px-7 py-[26px] transition-colors duration-300 hover:bg-veil lg:grid-cols-[minmax(240px,330px)_1fr]">
+          <div
+            data-reveal
+            class="dm-tool-row grid grid-cols-1 items-center gap-x-9 gap-y-[18px] px-7 py-[26px] transition-colors duration-300 hover:bg-veil lg:grid-cols-[minmax(240px,330px)_1fr]"
+          >
             <div class="flex items-start gap-4">
               <span class="dm-tool-dot mt-[6px] h-[7px] w-[7px] shrink-0 rounded-full border border-accent bg-bg" />
               <div>
@@ -255,13 +264,16 @@ const toolFilters = [
   )}
 </section>
 
-<section id="experience" data-reveal class="mx-auto max-w-[1240px] px-8 py-[70px] scroll-mt-[100px]">
-  <div class="mb-[18px] flex items-center gap-[9px]">
+<section id="experience" class="mx-auto max-w-[1240px] px-8 py-[70px] scroll-mt-[100px]">
+  <div data-reveal class="mb-[18px] flex items-center gap-[9px]">
     <span class="h-1 w-1 rounded-full bg-accent"></span>
     <span class="font-mono text-[10.5px] tracking-[0.1em] text-ink-2 uppercase">{ui.nav.experience}</span>
   </div>
-  <div class="mb-3 flex flex-wrap items-end justify-between gap-4">
-    <h2 class="font-display text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.14] font-light tracking-[-0.025em]">
+  <div data-reveal-children class="mb-3 flex flex-wrap items-end justify-between gap-4">
+    <h2
+      data-reveal-words
+      class="font-display text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.14] font-light tracking-[-0.025em]"
+    >
       {ui.experience.headingLead} <span class="font-semibold">{ui.experience.headingAccent}</span>{" "}
       {ui.experience.headingTail}
     </h2>
@@ -272,21 +284,29 @@ const toolFilters = [
       {ui.experience.viewFull} <Arrow />
     </a>
   </div>
-  {ui.experience.note && <p class="mb-[46px] font-mono text-[12px] text-ink-3">{ui.experience.note}</p>}
-  <div class={ui.experience.note ? "" : "mt-[46px]"}>
+  {ui.experience.note && (
+    <p data-reveal class="mb-[46px] font-mono text-[12px] text-ink-3">
+      {ui.experience.note}
+    </p>
+  )}
+  <div data-reveal class={ui.experience.note ? "" : "mt-[46px]"}>
     <ExperienceGantt entries={ui.experience.timeline} />
   </div>
 </section>
 
-<section id="skills" data-reveal class="mx-auto max-w-[1240px] px-8 py-[60px] scroll-mt-[100px]">
-  <div class="mb-[18px] flex items-center gap-[9px]">
+<section id="skills" class="mx-auto max-w-[1240px] px-8 py-[60px] scroll-mt-[100px]">
+  <div data-reveal class="mb-[18px] flex items-center gap-[9px]">
     <span class="h-1 w-1 rounded-full bg-accent-2"></span>
     <span class="font-mono text-[10.5px] tracking-[0.1em] text-ink-2 uppercase">{ui.nav.skills}</span>
   </div>
-  <h2 class="mb-[46px] max-w-xl font-display text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.14] font-light tracking-[-0.025em]">
+  <h2
+    data-reveal-words
+    data-reveal
+    class="mb-[46px] max-w-xl font-display text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.14] font-light tracking-[-0.025em]"
+  >
     {ui.capabilities.headingLead} <span class="font-semibold">{ui.capabilities.headingAccent}</span>
   </h2>
-  <div data-caps class="dm-caps">
+  <div data-caps data-reveal-children="side" class="dm-caps">
     {ui.capabilities.items.map((cap, i) => (
       <div data-cap class="dm-cap" data-open={i === 0 ? "" : undefined}>
         <button
@@ -318,7 +338,7 @@ const toolFilters = [
   </div>
 </section>
 
-<section id="contact" data-reveal class="mx-auto max-w-[1240px] px-8 pt-[60px] pb-10 scroll-mt-[100px]">
+<section id="contact" class="mx-auto max-w-[1240px] px-8 pt-[60px] pb-10 scroll-mt-[100px]">
   <div
     class="dm-contact-card shadow-elevated relative overflow-hidden rounded-[26px] border border-line bg-[image:var(--gradient-card)] p-[clamp(2.4rem,6vw,4.75rem)] lg:backdrop-blur-[24px]"
     style="box-shadow: var(--shadow-elevated);"
@@ -327,12 +347,15 @@ const toolFilters = [
       <canvas aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
     </div>
     <span data-contact-cursor aria-hidden="true" class="dm-contact-cursor"></span>
-    <div class="relative max-w-[560px]">
+    <div data-reveal-children class="relative max-w-[560px]">
       <div class="mb-[18px] flex items-center gap-[9px]">
         <span class="h-1 w-1 rounded-full bg-accent"></span>
         <span class="font-mono text-[10.5px] tracking-[0.1em] text-ink-2 uppercase">{ui.nav.contact}</span>
       </div>
-      <h2 class="mb-5 font-display text-[clamp(1.9rem,4.2vw,3.1rem)] leading-[1.1] font-light tracking-[-0.03em]">
+      <h2
+        data-reveal-words
+        class="mb-5 font-display text-[clamp(1.9rem,4.2vw,3.1rem)] leading-[1.1] font-light tracking-[-0.03em]"
+      >
         {ui.contact.headingLead} <span class="font-semibold text-accent">{ui.contact.headingAccent}</span>
       </h2>
       <p class="mb-3 max-w-[460px] font-display text-[15.5px] leading-[1.65] text-ink-2">{ui.contact.subtitle}</p>
@@ -377,6 +400,25 @@ const toolFilters = [
     .dm-contact-card,
     .dm-contact-card :global(*) {
       cursor: none;
+    }
+  }
+  /* The card grows into place with the scroll, like a panel opening up; without scroll-driven
+     animations it simply stays put. Longhands on purpose: the minifier folds the shorthand and
+     drops the timeline. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .dm-contact-card {
+        animation-name: dm-contact-grow;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+    }
+  }
+  @keyframes dm-contact-grow {
+    from {
+      scale: 0.86;
     }
   }
   .dm-contact-cursor {

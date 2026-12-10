@@ -13,7 +13,7 @@ interface Props {
 const { projects, ui, locale } = Astro.props;
 ---
 
-<div class="grid grid-cols-[repeat(auto-fit,minmax(290px,1fr))] gap-5">
+<div data-reveal-children="side" class="grid grid-cols-[repeat(auto-fit,minmax(290px,1fr))] gap-5">
   {projects.map((project, i) => (
     <ProjectCard project={project} ui={ui} locale={locale} index={i} />
   ))}
