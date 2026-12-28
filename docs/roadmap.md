@@ -131,9 +131,9 @@ evalúan una por una. Primera tanda cerrada el 2026-12-10 (rama `feat/animacion-
       ficticios o tras difuminar esos datos. Falta también confirmar si el sistema ya está en uso o en
       piloto (el caso de estudio dice "en desarrollo activo").
 
-- [ ] **Medallion:** el README de ese repo dice que Gold (star schema en dbt, 97 tests) ya
-      está construido y que falta Airflow; el caso de estudio todavía dice que Gold no se
-      alcanzó y la tarjeta muestra "GOLD pronto". Confirmar con Dereck y actualizar.
+- [x] **Medallion:** caso de estudio completo y publicado (2026-12-28), con el proyecto
+      terminado (las 9 fases, Gold con dbt y Airflow): capturas reales de Airflow, dbt, CI,
+      Docker y DBeaver, y el diagrama de arquitectura del README.
 - [ ] Portadas reales (`coverImage`) cuando haya capturas: hoy ningún proyecto tiene.
 - [ ] "Explorando ahora" (`exploringTools`) queda oculto hasta que haya algo que poner.
 

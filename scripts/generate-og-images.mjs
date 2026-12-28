@@ -454,10 +454,14 @@ await renderProjectCard({
   category: "Ingeniería de datos · Orquestación",
   title: "E-Commerce Medallion Pipeline",
   tagline:
-    "Pipeline de datos con arquitectura Medallion (Bronze -> Silver -> Gold) para datos de e-commerce, orquestado con Airflow.",
-  statusLabel: "EN DESARROLLO",
-  statusVariant: "draft",
-  techs: ["Polars", "DuckDB", "Airflow"],
+    "Pipeline de datos end-to-end que simula dos años de pedidos llegando día a día y los procesa en Bronze, Silver y Gold.",
+  statusLabel: "FINALIZADO",
+  statusVariant: "published",
+  metrics: [
+    { value: "774", label: "Días simulados" },
+    { value: "99,441", label: "Pedidos" },
+    { value: "354", label: "Tests de pytest" },
+  ],
 });
 
 await renderProjectCard({
@@ -467,10 +471,14 @@ await renderProjectCard({
   category: "Data Engineering · Orchestration",
   title: "E-Commerce Medallion Pipeline",
   tagline:
-    "A Medallion-architecture data pipeline (Bronze -> Silver -> Gold) for e-commerce data, orchestrated with Airflow.",
-  statusLabel: "IN PROGRESS",
-  statusVariant: "draft",
-  techs: ["Polars", "DuckDB", "Airflow"],
+    "An end-to-end data pipeline that simulates two years of orders arriving day by day through Bronze, Silver and Gold.",
+  statusLabel: "COMPLETED",
+  statusVariant: "published",
+  metrics: [
+    { value: "774", label: "Days simulated" },
+    { value: "99,441", label: "Orders" },
+    { value: "354", label: "Pytest tests" },
+  ],
 });
 
 await renderProjectCard({
