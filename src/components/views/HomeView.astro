@@ -11,6 +11,7 @@ import { getUI, localizePath, resolveLocale } from "../../lib/i18n";
 import { getFeaturedProjects } from "../../lib/projects";
 import { toolGroups, exploringTools } from "../../data/tools";
 import ToolChip from "../ToolChip.astro";
+import LibraryPreview from "../library/LibraryPreview.astro";
 import { socialLinks } from "../../data/social-links";
 import profilePhoto from "../../assets/images/dereck-mendez.png";
 
@@ -180,6 +181,8 @@ const toolFilters = [
   </div>
   <ProjectGrid projects={featuredProjects} ui={ui} locale={locale} />
 </section>
+
+<LibraryPreview locale={locale} />
 
 <section id="tools" data-tools-root class="mx-auto max-w-[1240px] px-8 pt-[22px] pb-[70px] scroll-mt-[100px]">
   <div class="mb-7 flex flex-wrap items-end justify-between gap-5 lg:flex-nowrap">

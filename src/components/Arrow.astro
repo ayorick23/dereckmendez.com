@@ -5,13 +5,15 @@ interface Props {
   dir?: "right" | "left" | "up-right";
   /** Animate when the surrounding `.group` card is hovered instead of the nearest link/button. */
   group?: boolean;
+  /** Draws the icon in place instead of referencing a shared symbol: needed inside a <template>. */
+  inline?: boolean;
   class?: string;
 }
 
-const { dir = "right", group = false, class: className = "" } = Astro.props;
+const { dir = "right", group = false, inline = false, class: className = "" } = Astro.props;
 const icons = { right: "lucide:arrow-right", left: "lucide:arrow-left", "up-right": "lucide:arrow-up-right" };
 ---
 
 <span class:list={["dm-arrow", group && "dm-arrow--group", className]} data-dir={dir} aria-hidden="true">
-  <Icon name={icons[dir]} />
+  <Icon name={icons[dir]} is:inline={inline} />
 </span>

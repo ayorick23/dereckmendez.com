@@ -2,6 +2,7 @@ import type { ToolGroupKey } from "../../data/tools";
 import type { Discipline } from "../../data/disciplines";
 import type { CertificateCategory } from "../../data/certificates";
 import type { EducationMilestoneId } from "../../data/education";
+import type { CollectionId } from "../../data/library";
 
 export interface TimelineEntry {
   period: string;
@@ -41,6 +42,7 @@ export interface UICopy {
     experience: string;
     skills: string;
     contact: string;
+    library: string;
     cv: string;
     menu: string;
   };
@@ -234,6 +236,59 @@ export interface UICopy {
       previous: string;
       next: string;
     };
+  };
+  library: {
+    pageTitle: string;
+    metaDescription: string;
+    kicker: string;
+    headingLead: string;
+    headingAccent: string;
+    subtitle: string;
+    /** Honest note on how the notes were made (ADR 0016). */
+    aiNotice: string;
+    /** Shown next to notes on English pages: the notes themselves are never translated. */
+    contentLanguage: string;
+    collectionsTitle: string;
+    shelfTitle: string;
+    allBooks: string;
+    /** `{n}` is replaced with a number. */
+    lessonsOne: string;
+    lessonsMany: string;
+    booksMany: string;
+    /** `{h}` hours and `{m}` minutes of reading. */
+    readingHours: string;
+    readingMinutes: string;
+    panel: {
+      lessons: string;
+      readingTime: string;
+      language: string;
+      languageValue: string;
+      moreLessons: string;
+      startReading: string;
+      close: string;
+    };
+    /** The section on the home page. */
+    home: {
+      headingLead: string;
+      headingAccent: string;
+      description: string;
+      cta: string;
+    };
+    /** A lesson page (Obsidian reference). */
+    lesson: {
+      breadcrumb: string;
+      lessonOf: string;
+      lessons: string;
+      filter: string;
+      noMatches: string;
+      outline: string;
+      previous: string;
+      next: string;
+      close: string;
+    };
+    collections: Record<CollectionId, { name: string; description: string }>;
+    /** Keyed by book slug (src/data/library.ts). Descriptions are drafts until Dereck reviews them. */
+    books: Record<string, { title: string; description: string }>;
   };
   notFound: {
     pageTitle: string;

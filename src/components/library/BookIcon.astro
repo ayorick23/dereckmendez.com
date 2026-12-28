@@ -1,0 +1,18 @@
+---
+import { Icon } from "astro-icon/components";
+import { maskStyle } from "../../lib/raster-icons";
+
+interface Props {
+  icon: string;
+  raster: boolean;
+  class?: string;
+}
+
+const { icon, raster, class: className = "" } = Astro.props;
+---
+
+{raster ? (
+  <span aria-hidden="true" class={`inline-block bg-current ${className}`} style={maskStyle(icon)} />
+) : (
+  <Icon name={icon} aria-hidden="true" class={className} />
+)}

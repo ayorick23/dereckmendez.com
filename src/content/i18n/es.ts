@@ -13,6 +13,7 @@ export const es: UICopy = {
     experience: "Experiencia",
     skills: "Capacidades",
     contact: "Contacto",
+    library: "Biblioteca",
     cv: "CV",
     menu: "Menú",
   },
@@ -412,6 +413,237 @@ export const es: UICopy = {
       close: "Cerrar",
       previous: "Imagen anterior",
       next: "Imagen siguiente",
+    },
+  },
+  library: {
+    pageTitle: "Biblioteca",
+    metaDescription:
+      "Notas de estudio de Dereck Mendez sobre SQL, Power BI, Python, machine learning e ingeniería de datos, organizadas como libros para leer en orden.",
+    kicker: "Biblioteca",
+    headingLead: "Mis notas de estudio,",
+    headingAccent: "ordenadas como libros",
+    subtitle:
+      "Cheatsheets y mini cursos de las herramientas con las que trabajo, para leer en orden o consultar cuando haga falta.",
+    aiNotice:
+      "Son mis notas personales de estudio, escritas con apoyo de IA y revisadas por mí. Pueden contener errores.",
+    contentLanguage: "Contenido en español",
+    collectionsTitle: "Colecciones",
+    shelfTitle: "Todos los libros",
+    allBooks: "Todos",
+    lessonsOne: "{n} lección",
+    lessonsMany: "{n} lecciones",
+    booksMany: "{n} libros",
+    readingHours: "{h} h {m} min",
+    readingMinutes: "{m} min",
+    panel: {
+      lessons: "Lecciones",
+      readingTime: "Lectura",
+      language: "Idioma",
+      languageValue: "Español",
+      moreLessons: "y {n} más",
+      startReading: "Empezar a leer",
+      close: "Cerrar",
+    },
+    home: {
+      headingLead: "Lo que aprendo,",
+      headingAccent: "lo comparto en notas",
+      description:
+        "Una biblioteca abierta con mis notas de estudio de SQL, Power BI, Python, machine learning e ingeniería de datos, organizadas como libros para leer en orden o consultar cuando haga falta.",
+      cta: "Explorar la biblioteca",
+    },
+    lesson: {
+      breadcrumb: "Ruta",
+      lessonOf: "Lección {n} de {total}",
+      lessons: "Lecciones",
+      filter: "Filtrar lecciones",
+      noMatches: "Ninguna lección coincide.",
+      outline: "En esta lección",
+      previous: "Anterior",
+      next: "Siguiente",
+      close: "Cerrar",
+    },
+    collections: {
+      analytics: {
+        name: "Analítica y BI",
+        description: "Consultar, modelar y comunicar datos para tomar decisiones.",
+      },
+      "python-data": {
+        name: "Python para datos",
+        description: "El lenguaje y su ecosistema para manipular, calcular y visualizar datos.",
+      },
+      ml: {
+        name: "Machine Learning",
+        description: "Modelos, su optimización y la matemática que los sostiene.",
+      },
+      "data-eng": {
+        name: "Ingeniería de datos y MLOps",
+        description: "Pipelines, contenedores, orquestación y modelos en producción.",
+      },
+      quality: {
+        name: "Calidad y herramientas",
+        description: "Control de versiones, testing, validación y simulación.",
+      },
+    },
+    books: {
+      sql: {
+        title: "SQL",
+        description:
+          "SQL de cero a avanzado: DDL, DML y DQL, joins, subconsultas, CTEs, funciones de ventana, vistas, índices, procedimientos almacenados y triggers.",
+      },
+      "power-bi": {
+        title: "Power BI",
+        description:
+          "Power BI de punta a punta: Power Query y lenguaje M, modelado de datos, DAX, inteligencia de tiempo, data storytelling y Power BI Service.",
+      },
+      dax: {
+        title: "DAX",
+        description:
+          "Referencia de DAX por familia de funciones: agregación, filtro, fecha y hora, lógicas, de texto, de relación, de tablas e inteligencia de tiempo.",
+      },
+      "people-analytics": {
+        title: "People Analytics",
+        description:
+          "Analítica aplicada a personas: cómo iniciar y diseñar proyectos de RR. HH., KPIs y dashboards, encuestas, entrevistas de salida, evaluación de impacto y ética de los datos.",
+      },
+      "applied-statistics": {
+        title: "Estadística aplicada",
+        description:
+          "Estadística para análisis de datos: descriptiva para EDA, distribuciones, muestreo y bootstrap, intervalos de confianza, pruebas de hipótesis, A/B testing y un primer vistazo bayesiano.",
+      },
+      duckdb: {
+        title: "DuckDB",
+        description:
+          "DuckDB como motor analítico local: CLI y API de Python, CSV, JSON y Parquet, SQL amigable, tipos anidados, extensiones, integración con Pandas y Polars, y rendimiento.",
+      },
+      "python-fundamentals": {
+        title: "Python: fundamentos",
+        description:
+          "Las bases de Python: control de flujo, funciones, estructuras de datos, strings y regex, excepciones, archivos, POO, testing, entornos virtuales y APIs.",
+      },
+      "python-advanced": {
+        title: "Python avanzado",
+        description:
+          "Python a fondo: modelo de objetos y memoria, metaprogramación, programación funcional, descriptores, typing, asyncio, concurrencia real, profiling, empaquetado y seguridad.",
+      },
+      pandas: {
+        title: "pandas",
+        description:
+          "pandas de la carga a la producción: selección y filtros, nulos, GroupBy, joins, reshaping, series de tiempo, MultiIndex y optimización de rendimiento.",
+      },
+      numpy: {
+        title: "NumPy",
+        description:
+          "NumPy desde su arquitectura interna: arrays y dtypes, indexado avanzado, broadcasting, copias y vistas, vectorización, álgebra lineal y números aleatorios.",
+      },
+      polars: {
+        title: "Polars",
+        description:
+          "Polars y su API lazy: expresiones, selección y transformación, agrupaciones, joins, series de tiempo, optimización de queries y streaming de datasets grandes.",
+      },
+      matplotlib: {
+        title: "Matplotlib",
+        description:
+          "Matplotlib desde la anatomía de una figura: subplots, tipos de gráficos, ejes y escalas, anotaciones, estilos, mapas de calor, 3D, animaciones y exportación.",
+      },
+      seaborn: {
+        title: "Seaborn",
+        description:
+          "Visualización estadística con Seaborn: gráficos de relación, distribución y categóricos, regresión, mapas de calor, FacetGrid, paletas y la API seaborn.objects.",
+      },
+      scipy: {
+        title: "SciPy",
+        description:
+          "SciPy para cálculo científico: álgebra lineal, optimización, distribuciones y pruebas de hipótesis, interpolación, integración, señales, matrices dispersas y Fourier.",
+      },
+      sympy: {
+        title: "SymPy",
+        description:
+          "Matemática simbólica con SymPy: álgebra y simplificación, cálculo, resolución de ecuaciones, álgebra lineal, gráficos y el paso a lo numérico con lambdify.",
+      },
+      "machine-learning": {
+        title: "Machine Learning",
+        description:
+          "Un curso continuo de ciencia de datos y ML: fundamentos, algoritmos, ingeniería de datos, MLOps, despliegue y monitoreo de modelos, buenas prácticas de código e IA generativa.",
+      },
+      "scikit-learn": {
+        title: "scikit-learn",
+        description:
+          "scikit-learn y su API consistente: preprocesamiento, pipelines, validación y búsqueda, métricas, modelos lineales, árboles, clustering, selección de features y estimadores propios.",
+      },
+      "gradient-boosting": {
+        title: "Gradient Boosting",
+        description:
+          "XGBoost, LightGBM y CatBoost lado a lado: APIs, manejo de categóricas, tuning, entrenamiento en GPU, interpretabilidad y cuándo elegir cada uno.",
+      },
+      optuna: {
+        title: "Optuna",
+        description:
+          "Optimización de hiperparámetros con Optuna: espacio de búsqueda, samplers y pruners, ejecución distribuida, multi-objetivo, visualización e integraciones.",
+      },
+      calculus: {
+        title: "Fundamentos de cálculo",
+        description: "Derivadas e integrales fundamentales: el cálculo detrás del machine learning.",
+      },
+      dbt: {
+        title: "dbt",
+        description:
+          "dbt para transformar datos con SQL: models y el DAG, sources, materializaciones, modelos incrementales, snapshots, Jinja, tests, documentación y dbt en producción.",
+      },
+      airflow: {
+        title: "Airflow",
+        description:
+          "Orquestación con Airflow: DAGs y TaskFlow, operadores, XComs, scheduling y assets, dynamic task mapping, sensores, executors y testing.",
+      },
+      docker: {
+        title: "Docker",
+        description:
+          "Docker de la imagen al despliegue: Dockerfile, multi-stage builds, contenedores, redes, volúmenes, Compose, seguridad y Docker para ciencia de datos.",
+      },
+      kubernetes: {
+        title: "Kubernetes",
+        description:
+          "Kubernetes desde el clúster: kubectl, pods, deployments, services, configuración y secretos, almacenamiento, escalado, Helm, RBAC y modelos de ML en producción.",
+      },
+      mlflow: {
+        title: "MLflow",
+        description:
+          "MLflow para el ciclo de vida de modelos: tracking, autologging, flavors, Model Registry, serving, evaluación, tuning y MLflow para LLMs.",
+      },
+      dvc: {
+        title: "DVC",
+        description:
+          "Versionado de datos y pipelines con DVC: remotes, dvc.yaml, parámetros y métricas, experimentos, registros de datos e integración con CI/CD y MLflow.",
+      },
+      fastapi: {
+        title: "FastAPI",
+        description:
+          "APIs con FastAPI: routing, modelos Pydantic, inyección de dependencias, errores, seguridad, async, bases de datos, testing, WebSockets y despliegue.",
+      },
+      streamlit: {
+        title: "Streamlit",
+        description:
+          "Apps de datos con Streamlit: modelo de ejecución, widgets, layout, datos y gráficos, session state, caching, multipage, modelos de ML y despliegue.",
+      },
+      git: {
+        title: "Git",
+        description:
+          "Git por tareas: configuración, stage y commit, ramas y merge, remotos, inspección y comparación, commits temporales y reescritura del historial.",
+      },
+      pytest: {
+        title: "pytest",
+        description:
+          "Testing con pytest: descubrimiento de tests, fixtures, parametrización, marks, mocking, cobertura, testing asíncrono, property-based testing e integración con CI/CD.",
+      },
+      pandera: {
+        title: "Pandera",
+        description:
+          "Validación de DataFrames con Pandera: esquemas funcionales y por clases, checks, decoradores, validación perezosa, coerción de tipos y datos sintéticos.",
+      },
+      simpy: {
+        title: "SimPy",
+        description:
+          "Simulación de eventos discretos con SimPy: procesos y recursos, modelado de colas, interrupciones, recolección de estadísticas y visualización de resultados.",
+      },
     },
   },
   notFound: {

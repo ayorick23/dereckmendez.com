@@ -2,7 +2,7 @@
 import { Icon } from "astro-icon/components";
 import ThemeToggle from "./ThemeToggle.astro";
 import LanguageSwitcher from "./LanguageSwitcher.astro";
-import { navItems } from "../data/nav";
+import { navHref, navItems } from "../data/nav";
 import { getCvHref } from "../lib/cv";
 import { localizePath, type Locale } from "../lib/i18n";
 import type { UICopy } from "../content/i18n/types";
@@ -31,7 +31,7 @@ const cvHref = getCvHref(locale);
     <div class="hidden shrink-0 gap-1 md:flex">
       {navItems.map((item) => (
         <a
-          href={`${homeHref}${item.href}`}
+          href={navHref(item.href, locale)}
           class="rounded-[999px] px-[13px] py-[9px] font-display text-[13.5px] font-medium text-ink-2 transition-colors duration-200 ease-out hover:bg-accent-soft hover:text-ink"
         >
           {ui.nav[item.id]}
@@ -83,7 +83,7 @@ const cvHref = getCvHref(locale);
   >
     {navItems.map((item) => (
       <a
-        href={`${homeHref}${item.href}`}
+        href={navHref(item.href, locale)}
         class="block rounded-2xl px-4 py-3 font-display text-[15px] font-medium text-ink-2 hover:bg-accent-soft hover:text-ink"
       >
         {ui.nav[item.id]}

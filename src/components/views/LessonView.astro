@@ -1,0 +1,170 @@
+---
+import "katex/dist/katex.min.css";
+import "../../styles/library-books.css";
+import "../../styles/library.css";
+import "../../styles/library-code.css";
+import { getEntry, render } from "astro:content";
+import { Icon } from "astro-icon/components";
+import Arrow from "../Arrow.astro";
+import BookCover from "../library/BookCover.astro";
+import { getUI, localizePath, resolveLocale } from "../../lib/i18n";
+import { bookLessons, fill, getShelf, lessonCount, readingTime } from "../../lib/library/shelf";
+
+/**
+ * A lesson (Obsidian reference): the book's lessons on the left, the note in the middle and its outline on the
+ * right. Lesson links inside the note are relative (links.ts), so the same HTML serves /library/ and /es/library/.
+ */
+interface Props {
+  book: string;
+  lesson: string;
+}
+
+const { book: bookSlug, lesson: lessonSlug } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale);
+const t = getUI(locale).library;
+const book = getShelf(locale).books.find((b) => b.slug === bookSlug)!;
+const lessons = bookLessons(bookSlug, locale);
+const index = lessons.findIndex((l) => l.slug === lessonSlug);
+const lesson = lessons[index];
+const previous = lessons[index - 1];
+const next = lessons[index + 1];
+
+const entry = await getEntry("library", lesson.id);
+if (!entry) throw new Error(`[library] no collection entry for "${lesson.id}"`);
+const { Content, headings } = await render(entry);
+// The note's own first heading repeats the lesson title, which the page already shows.
+const sections = headings[0]?.depth === 1 ? headings.slice(1) : headings;
+const top = Math.min(...sections.map((h) => h.depth), 6);
+const outline = sections.filter((h) => h.depth <= top + 1);
+const bookMinutes = lessons.reduce((sum, l) => sum + l.minutes, 0);
+---
+
+<div class="lib-lesson" style={`--tint:${book.tint}`} data-lib-lesson>
+  <button type="button" class="lib-lesson__toggle" data-lib-drawer-open aria-controls="lib-lesson-sidebar">
+    <Icon name="lucide:panel-left" aria-hidden="true" class="h-4 w-4" />
+    {t.lesson.lessons}
+    <span class="lib-lesson__toggle-count">{fill(t.lesson.lessonOf, { n: index + 1, total: lessons.length })}</span>
+  </button>
+
+  <aside id="lib-lesson-sidebar" class="lib-lesson__sidebar" data-lib-sidebar aria-label={t.lesson.lessons}>
+    <div class="lib-lesson__sidebar-head">
+      <a href={book.shelfHref} class="lib-lesson__book">
+        <BookCover book={book} locale={locale} class="lib-lesson__book-cover" />
+        <span class="lib-lesson__book-text">
+          <span class="lib-lesson__book-title">{book.title}</span>
+          <span class="lib-lesson__book-meta">
+            {lessonCount(book.lessons, locale)} · {readingTime(bookMinutes, locale)}
+          </span>
+        </span>
+      </a>
+      <button type="button" class="lib-lesson__close" data-lib-drawer-close aria-label={t.lesson.close}>
+        <Icon name="lucide:x" aria-hidden="true" class="h-4 w-4" />
+      </button>
+    </div>
+    <label class="lib-lesson__filter">
+      <Icon name="lucide:search" aria-hidden="true" class="h-3.5 w-3.5 shrink-0" />
+      <input type="search" placeholder={t.lesson.filter} aria-label={t.lesson.filter} data-lib-filter-input />
+    </label>
+    <ol class="lib-lesson__list" data-lib-list>
+      {lessons.map((l, i) => (
+        <li>
+          <a href={l.href} aria-current={l.slug === lessonSlug ? "page" : undefined}>
+            <span class="lib-lesson__item-n">{String(i + 1).padStart(2, "0")}</span>
+            <span class="lib-lesson__item-text">
+              <span class="lib-lesson__item-title">{l.title}</span>
+              {l.excerpt && <span class="lib-lesson__item-excerpt">{l.excerpt}</span>}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p class="lib-lesson__no-matches" data-lib-no-matches hidden>
+      {t.lesson.noMatches}
+    </p>
+  </aside>
+  <div class="lib-lesson__backdrop" data-lib-drawer-close aria-hidden="true"></div>
+
+  <div class="lib-lesson__main">
+    <nav class="lib-lesson__crumbs" aria-label={t.lesson.breadcrumb}>
+      <ol>
+        <li>
+          <a href={localizePath("/library/", locale)}>{t.kicker}</a>
+        </li>
+        <li>
+          <a href={book.shelfHref}>{book.title}</a>
+        </li>
+        <li aria-current="page">{lesson.title}</li>
+      </ol>
+    </nav>
+    <header class="lib-lesson__header">
+      <span class="lib-open__collection">
+        <span class="h-1 w-1 rounded-full bg-accent"></span>
+        {fill(t.lesson.lessonOf, { n: index + 1, total: lessons.length })} · {readingTime(lesson.minutes, locale)}
+      </span>
+      <h1 class="lib-lesson__title">{lesson.title}</h1>
+      {locale === "en" && <span class="lib-lesson__lang">{t.contentLanguage}</span>}
+    </header>
+
+    {outline.length > 1 && (
+      <details class="lib-lesson__outline-inline">
+        <summary>{t.lesson.outline}</summary>
+        <ol>
+          {outline.map((h) => (
+            <li class={h.depth > top ? "is-sub" : ""}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ol>
+      </details>
+    )}
+
+    <article class="lib-prose" lang="es" data-lib-article>
+      <Content />
+    </article>
+
+    <nav class="lib-lesson__pager" aria-label={`${t.lesson.previous} / ${t.lesson.next}`}>
+      {previous ? (
+        <a href={previous.href} class="group" rel="prev">
+          <span class="lib-lesson__pager-label">
+            <Arrow dir="left" group /> {t.lesson.previous}
+          </span>
+          <span class="lib-lesson__pager-title">{previous.title}</span>
+        </a>
+      ) : (
+        <span />
+      )}
+      {next && (
+        <a href={next.href} class="group is-next" rel="next">
+          <span class="lib-lesson__pager-label">
+            {t.lesson.next} <Arrow group />
+          </span>
+          <span class="lib-lesson__pager-title">{next.title}</span>
+        </a>
+      )}
+    </nav>
+  </div>
+
+  <aside class="lib-lesson__outline" aria-labelledby="lib-outline-title">
+    {outline.length > 1 && (
+      <>
+        <h2 id="lib-outline-title" class="lib-lesson__outline-title">
+          {t.lesson.outline}
+        </h2>
+        <ol data-lib-outline>
+          {outline.map((h) => (
+            <li class={h.depth > top ? "is-sub" : ""}>
+              <a href={`#${h.slug}`} data-lib-outline-link={h.slug}>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </>
+    )}
+  </aside>
+</div>
+
+<script>
+  import { initLibraryLesson } from "../../scripts/library-lesson";
+  document.addEventListener("astro:page-load", initLibraryLesson);
+</script>

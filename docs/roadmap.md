@@ -123,6 +123,66 @@ evalúan una por una. Primera tanda cerrada el 2026-12-10 (rama `feat/animacion-
 
 - [x] La nebulosa WebGL se reemplazó por un grafo de conexiones estilo Obsidian (opción A).
 
+## Biblioteca
+
+Notas del vault de Obsidian publicadas en `/library`
+([ADR 0016](decisions/0016-biblioteca-de-notas-desde-el-vault-de-obsidian.md)). Rama
+`feat/biblioteca`.
+
+- [ ] Fase 1, MVP: descarga del vault en el build, wikilinks con reporte, portada, libro y
+      lección (barra lateral, índice de la nota, anterior/siguiente), Expressive Code, tablas,
+      callouts y citas, aviso de IA, i18n y link en el menú. Se desarrolla con SQL, DAX, Power BI,
+      People Analytics y Scikit-learn. **Antes de diseñar la interfaz, Dereck comparte sus pines
+      de Pinterest de referencia.**
+  - [x] Núcleo (2026-12-10): `npm run notes` descarga el vault; mapa del vault, catálogo de
+        lecciones, resolución de wikilinks y plugin de Sätteri (`src/lib/library/`), colección
+        `library` y reporte de links al final del build. Contra el vault completo: 3.599 links,
+        solo 3 rotos de verdad en las notas (2 secciones renombradas en Polars y Machine
+        Learning, y el link de SimPy a `Python/Streamlit/01 - Introducción y Arquitectura`, que
+        se llama "Modelo de Ejecución").
+  - [ ] Portada `/library` (rehecha el 2026-12-28 a pedido de Dereck, en revisión): un estante por
+        colección hacia abajo, todos los libros a la vista. Al pasar el cursor el libro se levanta; el
+        primer clic lo gira a la tapa y el segundo lo abre. La página del libro lista todas las lecciones
+        que caben e "y N más" con el número real; "Empezar a leer" va directo a la primera lección. Se
+        quitó la página intermedia `/library/{libro}/` (copia en
+        `desing_reference/prototipos/biblioteca-pagina-de-libro/`).
+  - [ ] Página de lección `/library/{libro}/{lección}/` (2026-12-10, en revisión, referencia
+        Obsidian): lista de lecciones con resumen y filtro (panel lateral en celular), nota al
+        centro con anterior/siguiente e índice "En esta lección" que sigue la lectura. Código con
+        Expressive Code (2026-12-28: todos los bloques en la misma ventana, con botones de color, lenguaje a la
+        derecha, números de línea salvo en terminal y texto, JetBrains Mono y colores del editor de Dereck), tablas, avisos `> [!TIPO]`, `==resaltado==` e imágenes optimizadas.
+        Los links entre lecciones son relativos: el mismo HTML sirve en inglés y en español.
+        Build: 1.093 páginas en ~15 s, `npm run links` limpio.
+  - [ ] Falta para cerrar la fase: canonical de la copia inglesa hacia `/es/` y sacarla del
+        sitemap (ADR 0016), lecciones en la lista de páginas del CI y en los e2e.
+  - [ ] Descripciones de los libros: **borradores** escritos a partir de los títulos de las
+        lecciones (`library.books` en `src/content/i18n/`); Dereck las revisa.
+  - [ ] El reporte de links del build solo lista las notas que ese build volvió a renderizar
+        (Astro cachea el resto): hacerlo independiente del caché.
+- [ ] Fase 2 (2026-12-10, en revisión): fórmulas con KaTeX y diagramas Mermaid dibujados en el
+      build con Chromium, una versión por tema con la tipografía del sitio
+      (`src/lib/library/diagrams.ts`, caché en `node_modules/.cache/library-mermaid`). Build en
+      frío: ~30 s. El CI y el deploy instalan Chromium antes del build. Las imágenes ya
+      funcionaban.
+  - [ ] **Pendiente de Dereck (en sus notas):** 4 diagramas con errores de sintaxis quedan como
+        código: Kubernetes 07 (comillas escapadas `\"` dentro de una etiqueta), DuckDB 14
+        (paréntesis en la etiqueta del cilindro sin comillas), Python 54 (`Loop` como nombre
+        de participante, palabra reservada en diagramas de secuencia) y FastAPI 10 (paréntesis
+        en etiquetas de flechas sin comillas).
+- [ ] Fase 3: progreso en `localStorage`, buscador (Pagefind) y backlinks.
+- [ ] Fase 4: deploy automático con `repository_dispatch` (Dereck crea el token).
+- [ ] Fase 5: sección en la landing (hecha el 2026-12-28, en revisión; la píldora del menú lleva a ella) y
+      link desde "Sobre mí".
+- [ ] Fase 6: Excalidraw y apuntes de la universidad, tras revisión de Dereck.
+- Dereck quiere mostrar la biblioteca entera: los 32 libros están publicados en la galería.
+- [ ] **Pendiente de Dereck:** "Empezar a leer" abre la primera lección, y en los 5 libros sin numerar esa es la
+      primera por alfabeto (SQL empieza en "Advanced Functions"). Se arregla numerando esas notas en el vault.
+- Orden (decidido 2026-12-10): libros en orden alfabético; las lecciones sin prefijo numérico
+  (SQL, DAX, Power BI, Git, People Analytics), también alfabéticas por ahora.
+- Colecciones (aprobadas 2026-12-10): Analítica y BI, Python para datos, Machine Learning,
+  Ingeniería de datos y MLOps, Calidad y herramientas (`src/data/library.ts`). Libros sin ícono
+  propio usan íconos genéricos de Lucide.
+
 ## Contenido
 
 - [ ] **OdontoTrack:** capturas que quedaron fuera (originales en
