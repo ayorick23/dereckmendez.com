@@ -1,0 +1,289 @@
+/*
+  Books of the Library (ADR 0016): covers, spines and the planks they stand on. Shared by the library pages and
+  the home preview; everything else lives in library.css.
+  Books are physical objects: their colors come from each book's --tint mixed with the theme's paper/ink, so a
+  book looks like the same book in both themes.
+*/
+.lib-cover,
+.lib-book,
+.lib-open {
+  --paper: #f3efe6;
+  --paper-2: #e4ddcf;
+  --paper-ink: #1b1c20;
+  --paper-ink-2: #4a4b52;
+  --cover-a: color-mix(in oklab, var(--tint) 56%, #121419);
+  --cover-b: color-mix(in oklab, var(--tint) 26%, #0b0c0f);
+  --cover-ink: #f5f6f9;
+  --spine: color-mix(in oklab, var(--tint) 46%, #0f1115);
+  --ease-book: cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+:root[data-theme="light"] :is(.lib-cover, .lib-book, .lib-open) {
+  --cover-a: color-mix(in oklab, var(--tint) 30%, #f6f3ec);
+  --cover-b: color-mix(in oklab, var(--tint) 16%, #ebe6dc);
+  --cover-ink: #15171c;
+  --spine: color-mix(in oklab, var(--tint) 34%, #eeeae1);
+}
+
+/* Front cover --------------------------------------------------------------------------------------------- */
+/* The cover is the size container; its content sits in an inner box, because cqi units on an element resolve
+   against its ancestors, never against itself. */
+:where(.lib-cover) {
+  position: relative;
+}
+.lib-cover {
+  container-type: inline-size;
+  display: block;
+  overflow: hidden;
+  border-radius: 2px 5px 5px 2px;
+}
+.lib-cover__inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 9cqi 9cqi 9cqi 13cqi;
+  color: var(--cover-ink);
+  background:
+    radial-gradient(color-mix(in srgb, var(--cover-ink) 9%, transparent) 0.6px, transparent 1px) 0 0 / 7cqi 7cqi,
+    linear-gradient(158deg, var(--cover-a), var(--cover-b));
+}
+
+/* The crease next to the binding, and a soft sheen. */
+.lib-cover__inner::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 6cqi;
+  width: 1px;
+  background: color-mix(in srgb, #000 28%, transparent);
+  box-shadow: 1px 0 0 color-mix(in srgb, #fff 10%, transparent);
+}
+.lib-cover__inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.1), transparent 38%);
+  pointer-events: none;
+}
+
+.lib-cover__kicker {
+  font-family: var(--font-mono);
+  font-size: max(6px, 6cqi);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.lib-cover__emblem {
+  display: grid;
+  place-items: center;
+  width: 36cqi;
+  aspect-ratio: 1;
+  margin: auto 0;
+  border: 1px solid color-mix(in srgb, var(--cover-ink) 22%, transparent);
+  border-radius: 50%;
+}
+.lib-cover__icon {
+  width: 17cqi;
+  height: 17cqi;
+}
+.lib-cover__title {
+  font-family: var(--font-display);
+  font-size: max(7px, 11.5cqi);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.lib-cover__meta {
+  margin-top: 3cqi;
+  font-family: var(--font-mono);
+  font-size: max(6px, 6.4cqi);
+  opacity: 0.85;
+}
+
+/* A book on the shelf ----------------------------------------------------------------------------------------- */
+.lib-book {
+  --depth: calc(var(--h) * var(--thick) / 238);
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--depth);
+  height: var(--h);
+  perspective: 1100px;
+  border-radius: 4px;
+  transition: width 0.7s var(--ease-book);
+  -webkit-tap-highlight-color: transparent;
+}
+.lib-book:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+/* Contact shadow on the plank. */
+.lib-book::after {
+  content: "";
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -7px;
+  height: 14px;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.38), transparent);
+  pointer-events: none;
+}
+:root[data-theme="light"] .lib-book::after {
+  background: radial-gradient(closest-side, rgba(20, 24, 40, 0.18), transparent);
+}
+
+.lib-book__body {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--w);
+  height: 100%;
+  margin-left: calc(var(--w) / -2);
+  transform-style: preserve-3d;
+  /* Pushed back by half its width so the face we see (spine or cover) sits on the screen plane: both read at the
+     same height, like the Awsmd pin, instead of the cover looming over its neighbours. */
+  transform: translateZ(calc(var(--w) / -2)) rotateY(90deg);
+  transition:
+    transform 0.7s var(--ease-book),
+    translate 0.35s var(--ease-book);
+}
+
+.lib-book__face {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  backface-visibility: hidden;
+}
+.lib-book__front {
+  left: 0;
+  width: var(--w);
+  transform: translateZ(calc(var(--depth) / 2));
+}
+.lib-book__spine,
+.lib-book__pages {
+  left: calc(50% - var(--depth) / 2);
+  width: var(--depth);
+}
+.lib-book__spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0 10px;
+  color: var(--cover-ink);
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.28),
+      rgba(255, 255, 255, 0.07) 22%,
+      transparent 45%,
+      transparent 70%,
+      rgba(0, 0, 0, 0.22)
+    ),
+    var(--spine);
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+}
+.lib-book__spine-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.lib-book__spine-title {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-display);
+  font-size: clamp(11px, calc(var(--h) * 0.05), 13px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.lib-book__spine-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.85;
+}
+.lib-book__pages {
+  top: 3px;
+  height: calc(100% - 6px);
+  background: repeating-linear-gradient(90deg, var(--paper) 0 2px, var(--paper-2) 2px 3px);
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 2px));
+}
+.lib-book__back {
+  left: 0;
+  width: var(--w);
+  background: var(--spine);
+  transform: rotateY(180deg) translateZ(calc(var(--depth) / 2));
+}
+
+/* Only the face on show takes the pointer: a plane seen edge-on has no surface, and Chromium's hit test can hand it
+   clicks meant for a book far away. */
+.lib-book__body {
+  pointer-events: none;
+}
+.lib-book:not(.is-turned) .lib-book__spine,
+.lib-book.is-turned .lib-book__front {
+  pointer-events: auto;
+}
+
+/* Pulled up a little under the pointer. Only the inner body moves: the hit area stays put, so the book can't slip
+   out from under the cursor and start flickering. */
+.lib-book:focus-visible .lib-book__body {
+  translate: 0 -12px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lib-book:hover .lib-book__body {
+    translate: 0 -12px;
+  }
+}
+
+/* Turned to its cover (first click, library-shelf.ts). It widens when its row has room; otherwise it stays in its
+   slot and the cover shows over its neighbours, so no book ever jumps to another row. */
+.lib-book.is-turned {
+  z-index: 3;
+}
+.lib-book.is-turned[data-fit="widen"] {
+  width: var(--w);
+}
+.lib-book.is-turned .lib-book__body {
+  transform: translateX(var(--shift, 0px)) translateZ(calc(var(--depth) / -2)) rotateY(0deg);
+}
+.lib-book.is-turned .lib-book__front {
+  box-shadow: 0 18px 30px -16px rgba(0, 0, 0, 0.7);
+}
+
+/* Books standing in rows; every row gets its own plank. */
+.lib-books {
+  --h: 238px;
+  --w: calc(var(--h) * 168 / 238);
+  --row-gap: 40px;
+  --lift: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--row-gap) calc(var(--h) * 0.06);
+  padding: var(--lift) 6px 24px;
+  background: linear-gradient(
+      transparent var(--h),
+      var(--line-2) var(--h) calc(var(--h) + 1px),
+      color-mix(in srgb, var(--ink) 5%, transparent) calc(var(--h) + 1px),
+      transparent calc(var(--h) + 16px)
+    )
+    0 var(--lift) / 100% calc(var(--h) + var(--row-gap)) repeat-y;
+}
+@media (max-width: 1023px) {
+  .lib-books {
+    --h: 200px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-book,
+  .lib-book__body {
+    transition: none;
+  }
+}

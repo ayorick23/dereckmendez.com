@@ -1,7 +1,10 @@
+import { pathToFileURL } from "node:url";
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "zod";
 import { DISCIPLINES } from "./data/disciplines";
+import { publishedPatterns } from "./lib/library";
+import { vaultDir } from "./lib/library/paths";
 
 const projectSchema = z.object({
   title: z.string(),
@@ -71,4 +74,16 @@ const projectsEs = defineCollection({
   schema: projectSchema,
 });
 
-export const collections = { projectsEn, projectsEs };
+/** Library notes straight from the Obsidian vault (ADR 0016). The id is the note's vault path, e.g. "SQL/Joins". */
+const library = defineCollection({
+  loader: glob({
+    pattern: publishedPatterns(),
+    // A URL, not a path: on Windows "C:\..." would be read as a URL with the scheme "c:".
+    base: pathToFileURL(`${vaultDir()}/`),
+    generateId: ({ entry }) => entry.normalize("NFC").replace(/\.md$/, ""),
+  }),
+  // Frontmatter shapes vary across the vault; only `publish` matters to the site.
+  schema: z.looseObject({ publish: z.boolean().optional() }),
+});
+
+export const collections = { projectsEn, projectsEs, library };

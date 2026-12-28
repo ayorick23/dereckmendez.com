@@ -36,6 +36,10 @@ jobs:
       - name: Unit & content tests (Vitest)
         run: npm test
 
+      # The build draws the Library's Mermaid diagrams in Chromium (ADR 0016).
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
       - name: Build
         run: npm run build
 

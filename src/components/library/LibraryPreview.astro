@@ -1,0 +1,66 @@
+---
+import "../../styles/library-books.css";
+import Arrow from "../Arrow.astro";
+import Button from "../Button.astro";
+import ShelfBook from "./ShelfBook.astro";
+import { homeShelf } from "../../data/library";
+import { getUI, localizePath, type Locale } from "../../lib/i18n";
+import { fill, getShelf, lessonCount } from "../../lib/library/shelf";
+
+/** The Library on the home page: what it is and one shelf with a few of its books. */
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = getUI(locale);
+const t = ui.library;
+const { books } = getShelf(locale);
+const totalLessons = books.reduce((sum, b) => sum + b.lessons, 0);
+const href = localizePath("/library/", locale);
+const picks = homeShelf.flatMap((slug) => books.find((b) => b.slug === slug) ?? []);
+---
+
+<section id="library" class="mx-auto max-w-[1240px] px-8 py-[60px] scroll-mt-[100px]">
+  <div class="grid items-center gap-11 lg:grid-cols-[1fr_1.35fr]">
+    <div data-reveal-children>
+      <div class="mb-[18px] flex items-center gap-[9px]">
+        <span class="h-1 w-1 rounded-full bg-accent-2"></span>
+        <span class="font-mono text-[10.5px] tracking-[0.1em] text-ink-2 uppercase">{ui.nav.library}</span>
+      </div>
+      <h2
+        data-reveal-words
+        class="mb-5 font-display text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.14] font-light tracking-[-0.025em]"
+      >
+        {t.home.headingLead} <span class="font-semibold">{t.home.headingAccent}</span>
+      </h2>
+      <p class="mb-4 font-display text-[15.5px] leading-[1.68] text-ink-2">{t.home.description}</p>
+      <p class="mb-7 font-mono text-[12px] text-ink-3">
+        {fill(t.booksMany, { n: books.length })} · {lessonCount(totalLessons, locale)}
+      </p>
+      <Button href={href} variant="secondary">
+        {t.home.cta} <Arrow class="opacity-50" />
+      </Button>
+    </div>
+    <a data-reveal href={href} class="lib-preview" tabindex="-1" aria-hidden="true">
+      <span class="lib-books">
+        {picks.map((book, i) => (
+          <ShelfBook book={book} locale={locale} decorative turned={i === 1} />
+        ))}
+      </span>
+    </a>
+  </div>
+</section>
+
+<style>
+  /* A single plank: what doesn't fit in one row is left out instead of wrapping. */
+  .lib-preview {
+    display: block;
+    min-width: 0;
+  }
+  .lib-preview .lib-books {
+    height: calc(var(--h) + var(--lift) + 24px);
+    justify-content: center;
+    overflow: hidden;
+  }
+</style>

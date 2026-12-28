@@ -11,6 +11,7 @@ export default tseslint.config(
       ".astro/",
       "node_modules/",
       "desing_reference/",
+      ".notes/",
       "public/",
       "test-results/",
       "playwright-report/",

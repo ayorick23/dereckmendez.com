@@ -37,3 +37,6 @@ CLAUDE.local.md
 # Lighthouse CI
 .lighthouseci/
 lighthouse-report/
+
+# Obsidian vault fetched for the Library (ADR 0016)
+.notes/

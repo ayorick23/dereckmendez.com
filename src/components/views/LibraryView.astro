@@ -1,0 +1,178 @@
+---
+import "../../styles/library-books.css";
+import "../../styles/library.css";
+import { Icon } from "astro-icon/components";
+import Arrow from "../Arrow.astro";
+import BookCover from "../library/BookCover.astro";
+import BookIcon from "../library/BookIcon.astro";
+import ShelfBook from "../library/ShelfBook.astro";
+import { getUI, resolveLocale } from "../../lib/i18n";
+import { fill, getShelf, lessonCount, readingTime } from "../../lib/library/shelf";
+
+const locale = resolveLocale(Astro.currentLocale);
+const ui = getUI(locale);
+const t = ui.library;
+const { books, collections } = getShelf(locale);
+const totalLessons = books.reduce((sum, b) => sum + b.lessons, 0);
+---
+
+<div class="pb-[90px]">
+  <section class="mx-auto w-full max-w-[1240px] px-8 pt-[112px] pb-6">
+    <div data-reveal class="mb-3 flex items-center gap-[9px]">
+      <span class="h-1 w-1 rounded-full bg-accent"></span>
+      <span class="font-mono text-[10.5px] tracking-[0.1em] text-ink-2 uppercase">{t.kicker}</span>
+    </div>
+    <h1
+      data-reveal-words
+      data-reveal
+      class="mb-3 font-display text-[clamp(1.9rem,3.4vw,2.6rem)] leading-[1.08] font-light tracking-[-0.03em]"
+    >
+      {t.headingLead} <span class="font-semibold">{t.headingAccent}</span>
+    </h1>
+    <p data-reveal class="mb-2 max-w-[720px] font-display text-[15px] leading-[1.55] text-ink-2">
+      {t.subtitle}
+    </p>
+    <p data-reveal class="flex max-w-[620px] items-start gap-2 font-mono text-[11.5px] leading-[1.6] text-ink-3">
+      <Icon name="lucide:sparkles" aria-hidden="true" class="mt-[3px] h-3 w-3 shrink-0 text-accent" />
+      <span>
+        {t.aiNotice}
+        {locale === "en" && <span class="text-ink-2">· {t.contentLanguage}</span>}
+      </span>
+    </p>
+  </section>
+
+  <div data-lib-root>
+    <section class="mx-auto w-full max-w-[1240px] px-8 pb-4" aria-labelledby="lib-collections-title">
+      <h2 id="lib-collections-title" class="mb-1 font-mono text-[10.5px] tracking-[0.1em] text-ink-2 uppercase">
+        {t.collectionsTitle}
+      </h2>
+      <div class="lib-collections">
+        {collections.map((c) => (
+          <button
+            type="button"
+            class="lib-collection"
+            data-lib-filter={c.id}
+            aria-pressed="false"
+            style={`--tint:${c.books[0].tint}`}
+          >
+            <span class="lib-collection__fan" aria-hidden="true">
+              {c.books.slice(0, 3).map((b) => (
+                <BookCover book={b} locale={locale} class="lib-collection__cover" />
+              ))}
+            </span>
+            <span class="lib-collection__text">
+              <span class="lib-collection__name">{c.name}</span>
+              <span class="lib-collection__meta">
+                {fill(t.booksMany, { n: c.books.length })} · {lessonCount(c.lessons, locale)}
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <section class="mx-auto w-full max-w-[1240px] px-8 pt-4 pb-6" aria-labelledby="lib-shelf-title">
+      <div class="mb-2 flex flex-wrap items-end justify-between gap-4">
+        <div class="flex items-baseline gap-3">
+          <h2 id="lib-shelf-title" class="font-display text-[22px] font-semibold tracking-[-0.02em]">
+            {t.shelfTitle}
+          </h2>
+          <span class="font-mono text-[11.5px] text-ink-3" data-lib-count>
+            {fill(t.booksMany, { n: books.length })} · {lessonCount(totalLessons, locale)}
+          </span>
+          <button type="button" class="lib-chip" data-lib-filter="all" aria-pressed="true">
+            {t.allBooks}
+          </button>
+        </div>
+      </div>
+
+      {collections.map((c) => (
+        <div class="lib-shelf" data-lib-shelf={c.id}>
+          <div class="lib-shelf__label">
+            <h3 class="lib-shelf__name">{c.name}</h3>
+            <p class="lib-shelf__desc">{c.description}</p>
+            <span class="lib-shelf__meta">
+              {fill(t.booksMany, { n: c.books.length })} · {lessonCount(c.lessons, locale)}
+            </span>
+          </div>
+          <div class="lib-books">
+            {c.books.map((book) => (
+              <ShelfBook book={book} locale={locale} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+
+    {books.map((book) => (
+      <template data-lib-panel={book.slug}>
+        <div class="lib-open" style={`--tint:${book.tint}`}>
+          <div class="lib-open__stage">
+            <div class="lib-open__book" data-lib-open-book>
+              <div class="lib-open__page lib-open__page--right">
+                <span class="lib-open__page-kicker">{t.panel.lessons}</span>
+                <ol class="lib-open__toc" data-lib-toc>
+                  {book.lessonTitles.map((title, i) => (
+                    <li>
+                      <span class="lib-open__toc-n">{String(i + 1).padStart(2, "0")}</span>
+                      <span>{title}</span>
+                    </li>
+                  ))}
+                </ol>
+                <span class="lib-open__more" data-lib-more={t.panel.moreLessons} hidden />
+              </div>
+              <div class="lib-open__lid" data-lib-lid>
+                <BookCover book={book} locale={locale} class="lib-open__front" />
+                <div class="lib-open__page lib-open__page--left">
+                  <BookIcon icon={book.icon} raster={book.raster} class="lib-open__watermark" />
+                  <span class="lib-open__page-kicker">{book.collectionName}</span>
+                  <span class="lib-open__page-title">{book.title}</span>
+                  <span class="lib-open__page-meta">{lessonCount(book.lessons, locale)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="lib-open__panel" data-lib-open-panel>
+            <span class="lib-open__collection">
+              <span class="h-1 w-1 rounded-full bg-accent" />
+              {book.collectionName}
+            </span>
+            <h2 class="lib-open__title" data-lib-open-title>
+              {book.title}
+            </h2>
+            <p class="lib-open__desc">{book.description}</p>
+            <dl class="lib-open__facts">
+              <div>
+                <dt>{t.panel.lessons}</dt>
+                <dd>{book.lessons}</dd>
+              </div>
+              <div>
+                <dt>{t.panel.readingTime}</dt>
+                <dd>{readingTime(book.minutes, locale)}</dd>
+              </div>
+              <div>
+                <dt>{t.panel.language}</dt>
+                <dd>{t.panel.languageValue}</dd>
+              </div>
+            </dl>
+            <a href={book.firstLessonHref} class="lib-open__cta">
+              {t.panel.startReading} <Arrow inline />
+            </a>
+          </div>
+        </div>
+      </template>
+    ))}
+
+    <dialog class="lib-dialog" data-lib-dialog aria-labelledby="lib-dialog-title">
+      <button type="button" class="lib-dialog__close" data-lib-close aria-label={t.panel.close}>
+        <Icon name="lucide:x" aria-hidden="true" class="h-4 w-4" />
+      </button>
+      <div data-lib-dialog-body></div>
+    </dialog>
+  </div>
+</div>
+
+<script>
+  import { initLibraryShelf } from "../../scripts/library-shelf";
+  document.addEventListener("astro:page-load", initLibraryShelf);
+</script>

@@ -46,6 +46,10 @@ jobs:
       - name: Unit & content tests (Vitest)
         run: npm test
 
+      # Before the build: it draws the Library's Mermaid diagrams in Chromium (ADR 0016). The e2e tests use it too.
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
       - name: Build
         run: npm run build
 
@@ -58,9 +62,6 @@ jobs:
 
       - name: Internal links
         run: npm run links
-
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
 
       - name: End-to-end tests (Playwright)
         run: npm run test:e2e

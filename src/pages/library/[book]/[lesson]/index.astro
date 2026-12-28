@@ -1,0 +1,21 @@
+---
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import LessonView from "../../../../components/views/LessonView.astro";
+import { bookLessons, getShelf } from "../../../../lib/library/shelf";
+
+export function getStaticPaths() {
+  return getShelf("en").books.flatMap((book) =>
+    bookLessons(book.slug, "en").map((lesson) => ({
+      params: { book: book.slug, lesson: lesson.slug },
+      props: { pageTitle: `${lesson.title} · ${book.title}`, description: lesson.excerpt || book.description },
+    })),
+  );
+}
+
+const { pageTitle, description } = Astro.props;
+const { book, lesson } = Astro.params;
+---
+
+<BaseLayout pageTitle={pageTitle} description={description}>
+  <LessonView book={book} lesson={lesson} />
+</BaseLayout>

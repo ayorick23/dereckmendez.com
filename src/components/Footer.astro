@@ -1,9 +1,9 @@
 ---
 import { Icon } from "astro-icon/components";
 import Arrow from "./Arrow.astro";
-import { navItems } from "../data/nav";
+import { navHref, navItems } from "../data/nav";
 import { siteRepoUrl } from "../data/social-links";
-import { localizePath, type Locale } from "../lib/i18n";
+import type { Locale } from "../lib/i18n";
 import type { UICopy } from "../content/i18n/types";
 
 interface Props {
@@ -12,7 +12,6 @@ interface Props {
 }
 
 const { ui, locale } = Astro.props;
-const homeHref = localizePath("/", locale);
 const year = new Date().getFullYear();
 ---
 
@@ -42,7 +41,7 @@ const year = new Date().getFullYear();
     <div class="flex flex-wrap items-center justify-end gap-x-5 gap-y-1.5">
       {navItems.map((item) => (
         <a
-          href={`${homeHref}${item.href}`}
+          href={navHref(item.href, locale)}
           class="px-0 py-1.5 font-display text-[12.5px] font-medium text-ink-3 transition-colors duration-200 ease-out hover:text-ink"
         >
           {ui.nav[item.id]}

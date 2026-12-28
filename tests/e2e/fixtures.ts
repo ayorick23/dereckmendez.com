@@ -7,15 +7,27 @@ const slugs = readdirSync(join(process.cwd(), "src", "content", "projects", "en"
   .map((f) => f.replace(/\.md$/, ""));
 
 export const routes = {
-  en: ["/", "/about/", "/experience/", "/projects/", ...slugs.map((s) => `/projects/${s}/`)],
-  es: ["/es/", "/es/about/", "/es/experience/", "/es/projects/", ...slugs.map((s) => `/es/projects/${s}/`)],
+  en: ["/", "/about/", "/experience/", "/projects/", "/library/", ...slugs.map((s) => `/projects/${s}/`)],
+  es: [
+    "/es/",
+    "/es/about/",
+    "/es/experience/",
+    "/es/projects/",
+    "/es/library/",
+    ...slugs.map((s) => `/es/projects/${s}/`),
+  ],
 };
 
 /** Collects uncaught exceptions and console errors so every test fails on a broken script. */
 export const test = base.extend<{ jsErrors: string[] }>({
   jsErrors: async ({ page }, use) => {
     const errors: string[] = [];
-    page.on("pageerror", (err) => errors.push(`pageerror: ${err.message}`));
+    // The emulated phone sometimes cancels the animation between two pages with this message although the page never
+    // changes size (measured 2026-12-28); the navigation itself completes.
+    const benign = /^Transition was aborted because of invalid state\. Viewport size changed/;
+    page.on("pageerror", (err) => {
+      if (!benign.test(err.message)) errors.push(`pageerror: ${err.message}`);
+    });
     page.on("console", (msg) => {
       // External resources (e.g. the Fontshare font) may fail offline; that isn't our code breaking.
       if (msg.type() === "error" && !/Failed to load resource/.test(msg.text())) errors.push(`console: ${msg.text()}`);

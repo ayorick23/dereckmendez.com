@@ -1,0 +1,50 @@
+---
+import BookCover from "./BookCover.astro";
+import BookIcon from "./BookIcon.astro";
+import { lessonCount, type ShelfBook } from "../../lib/library/shelf";
+import type { Locale } from "../../lib/i18n";
+
+/**
+ * A book standing on the shelf: a real 3D box (cover, spine, page edge) turned to show its spine. It rises a
+ * little under the pointer; the first click turns it to its cover and the second opens it (library-shelf.ts).
+ * The spine's thickness follows the number of lessons (in px for a 238px-tall book; it scales with the shelf).
+ */
+interface Props {
+  book: ShelfBook;
+  locale: Locale;
+  /** Only a drawing (the home preview): not a link, no behavior of its own. */
+  decorative?: boolean;
+  /** Stands facing front from the start. */
+  turned?: boolean;
+}
+
+const { book, locale, decorative = false, turned = false } = Astro.props;
+const thickness = Math.round(Math.min(62, Math.max(34, 22 + book.lessons * 1.05)));
+const Tag = decorative ? "span" : "a";
+const linkAttrs = decorative
+  ? {}
+  : {
+      id: book.slug,
+      href: book.firstLessonHref,
+      "data-lib-book": book.slug,
+    };
+---
+
+<Tag
+  {...linkAttrs}
+  class:list={["lib-book", { "is-turned": turned }]}
+  data-fit={turned ? "widen" : undefined}
+  style={`--tint:${book.tint};--thick:${thickness}`}
+>
+  {!decorative && <span class="sr-only">{`${book.title}, ${lessonCount(book.lessons, locale)}`}</span>}
+  <span class="lib-book__body">
+    <BookCover book={book} locale={locale} class="lib-book__face lib-book__front" />
+    <span class="lib-book__face lib-book__spine" aria-hidden="true">
+      <BookIcon icon={book.icon} raster={book.raster} class="lib-book__spine-icon" />
+      <span class="lib-book__spine-title">{book.title}</span>
+      <span class="lib-book__spine-count">{book.lessons}</span>
+    </span>
+    <span class="lib-book__face lib-book__pages" aria-hidden="true"></span>
+    <span class="lib-book__face lib-book__back" aria-hidden="true"></span>
+  </span>
+</Tag>

@@ -1,0 +1,25 @@
+---
+import BookIcon from "./BookIcon.astro";
+import { lessonCount, type ShelfBook } from "../../lib/library/shelf";
+import type { Locale } from "../../lib/i18n";
+
+/** Front cover of a Library book, drawn with CSS from the book's own data (ADR 0006): no pictures. */
+interface Props {
+  book: ShelfBook;
+  locale: Locale;
+  class?: string;
+}
+
+const { book, locale, class: className = "" } = Astro.props;
+---
+
+<span class={`lib-cover ${className}`} style={`--tint:${book.tint}`} aria-hidden="true">
+  <span class="lib-cover__inner">
+    <span class="lib-cover__kicker">{book.collectionName}</span>
+    <span class="lib-cover__emblem">
+      <BookIcon icon={book.icon} raster={book.raster} class="lib-cover__icon" />
+    </span>
+    <span class="lib-cover__title">{book.title}</span>
+    <span class="lib-cover__meta">{lessonCount(book.lessons, locale)}</span>
+  </span>
+</span>
