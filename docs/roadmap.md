@@ -17,7 +17,8 @@ Plan de 5 fases acordado el 2026-11-17.
 - [x] Vitest (unitarios + contenido), Playwright e2e, filtro de audit con excepciones (PR #13).
 - [x] Protección de `main`: ruleset `main-secure` (exige "Check, audit & build", prohíbe
       push forzado y borrar la rama).
-- [ ] Revisar la excepción de picomatch antes del **2027-01-17** (`audit-allowlist.json`).
+- [x] Excepción de picomatch retirada (2026-12-28): ya no aparece en la auditoría. `domutils` se corrige con
+      un `override` de `css-select` en `package.json`; quitarlo cuando `svgo` use `css-select` 7.
 
 ### Fase 3: calidad automática
 

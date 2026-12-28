@@ -22,9 +22,10 @@ export const routes = {
 export const test = base.extend<{ jsErrors: string[] }>({
   jsErrors: async ({ page }, use) => {
     const errors: string[] = [];
-    // The emulated phone sometimes cancels the animation between two pages with this message although the page never
-    // changes size (measured 2026-12-28); the navigation itself completes.
-    const benign = /^Transition was aborted because of invalid state\. Viewport size changed/;
+    // The emulated phone sometimes cancels the animation between two pages with one of these messages although the page
+    // never changes size (measured 2026-12-28); the navigation itself completes.
+    const benign =
+      /^Transition was aborted because of invalid state\. (Viewport size changed|Prepaint layout check failed)/;
     page.on("pageerror", (err) => {
       if (!benign.test(err.message)) errors.push(`pageerror: ${err.message}`);
     });
