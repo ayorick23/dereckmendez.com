@@ -44,7 +44,7 @@ sections:
   - heading: "Enfoque de la solución"
     body: "Tres principios guiaron el diseño:\n\n- **Cada capa tiene un solo trabajo.** Bronze no corrige nada, Silver no modela y Gold no valida tipos: cada problema tiene un único lugar donde arreglarse.\n- **Fallar es mejor que propagar.** Una violación estructural detiene el pipeline completo, sin escribir nada a medias. No hay modo \"seguir con warnings\".\n- **Toda decisión no trivial se escribe antes de implementarse.** Las **45 ADRs** registran qué se decidió, qué alternativas se descartaron y por qué; cuando una decisión cambió, una ADR nueva superó a la anterior.\n\nEl trabajo se organizó en 9 fases, cada una con un criterio de \"hecho\" verificable y una revisión antes de avanzar. La lógica de cada capa vive en funciones Python puras o en el proyecto dbt, *desacoplada de Airflow*: se prueba en segundos, sin levantar un scheduler."
     images:
-      - src: "/projects/ecommerce-medallion-pipeline/architecture.webp"
+      - src: "/projects/ecommerce-medallion-pipeline/architecture-es.webp"
         alt: "Diagrama de arquitectura: los CSV de Olist entran a Bronze, Silver y Gold dentro de una corrida diaria de Airflow; Bronze y Silver escriben Parquet y Gold escribe un warehouse de DuckDB que se consulta con SQL, notebooks o BI"
         caption: "Una corrida de Airflow por día simulado: Bronze con Polars, Silver con Polars y Pandera, Gold con dbt sobre DuckDB."
   - heading: "Bronze: la llegada día a día"

@@ -23,6 +23,10 @@ const SHARED_FIELDS = [
 const imagesOf = (p: ProjectFile): string[][] =>
   (p.data.sections ?? []).map((s: { images?: { src: string }[] }) => (s.images ?? []).map((img) => img.src));
 
+// An image with text in it can have a Spanish version: "diagram.webp" → "diagram-es.webp".
+const withoutEsSuffix = (images: string[][]): string[][] =>
+  images.map((srcs) => srcs.map((src) => src.replace(/-es(?=\.\w+$)/, "")));
+
 describe("project case studies", () => {
   it("exist in both languages with the same slugs", () => {
     expect(es.map((p) => p.slug)).toEqual(en.map((p) => p.slug));
@@ -37,9 +41,9 @@ describe("project case studies", () => {
       expect(pEs.data[field]).toEqual(pEn.data[field]);
     });
 
-    it("has the same number of metrics and sections, with the same images", () => {
+    it("has the same number of metrics and sections, with the same images (or their -es version)", () => {
       expect((pEs.data.metrics ?? []).length).toBe((pEn.data.metrics ?? []).length);
-      expect(imagesOf(pEs)).toEqual(imagesOf(pEn));
+      expect(withoutEsSuffix(imagesOf(pEs))).toEqual(imagesOf(pEn));
     });
 
     it("only uses known disciplines", () => {
