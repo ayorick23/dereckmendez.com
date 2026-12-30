@@ -100,6 +100,22 @@ test.describe("library", () => {
     await expect(links.nth(count - 1)).toHaveAttribute("data-active", "");
   });
 
+  test("what scrolls sideways in a lesson can be scrolled with the keyboard", async ({ page, jsErrors }) => {
+    // Whether a table or a line of code fits depends on the fonts of the machine; at this width none does.
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto(routes.en.find((path) => /^\/library\/.+/.test(path))!);
+    const boxes = await page.locator(".lib-prose :is(table, pre)").evaluateAll((els) =>
+      els.map((el) => ({
+        tag: el.tagName,
+        scrolls: el.scrollWidth > el.clientWidth,
+        focusable: (el as HTMLElement).tabIndex === 0,
+      })),
+    );
+    expect(new Set(boxes.filter((b) => b.scrolls).map((b) => b.tag))).toEqual(new Set(["TABLE", "PRE"]));
+    expect(boxes.filter((b) => b.scrolls !== b.focusable)).toEqual([]);
+    void jsErrors;
+  });
+
   test("search engines get only the Spanish copy of a lesson", async ({ page }) => {
     const lesson = routes.en.find((r) => /^\/library\/.+\/.+\/$/.test(r))!;
     await page.goto(lesson);

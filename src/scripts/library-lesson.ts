@@ -8,11 +8,32 @@ const fold = (text: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
+/**
+ * Tables, code, formulas and diagrams wider than the column scroll sideways: the keyboard can only scroll them if
+ * they take focus. Expressive Code does it for its code too, but a moment later, so this goes first.
+ */
+function focusScrollable(root: HTMLElement) {
+  const sync = (el: HTMLElement) => {
+    if (el.scrollWidth > el.clientWidth) el.tabIndex = 0;
+    else el.removeAttribute("tabindex");
+  };
+  const boxes = Array.from(
+    root.querySelectorAll<HTMLElement>(".lib-prose :is(table, pre, .katex-display, .lib-diagram)"),
+  );
+  boxes.forEach(sync);
+  const observer = new ResizeObserver((entries) => entries.forEach(({ target }) => sync(target as HTMLElement)));
+  boxes.forEach((el) => observer.observe(el));
+  // The text gets wider or narrower when the real font replaces the fallback, without the box changing size.
+  document.fonts.ready.then(() => boxes.forEach(sync));
+  document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
+}
+
 export function initLibraryLesson() {
   const found = document.querySelector<HTMLElement>("[data-lib-lesson]");
   if (!found || found.dataset.initialized) return;
   found.dataset.initialized = "true";
   const root = found;
+  focusScrollable(root);
 
   const input = root.querySelector<HTMLInputElement>("[data-lib-filter-input]")!;
   const items = Array.from(root.querySelectorAll<HTMLLIElement>("[data-lib-list] > li"));
