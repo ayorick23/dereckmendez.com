@@ -2,6 +2,7 @@ import type { ToolGroupKey } from "../../data/tools";
 import type { Discipline } from "../../data/disciplines";
 import type { CertificateCategory } from "../../data/certificates";
 import type { EducationMilestoneId } from "../../data/education";
+import type { PersonaModeId } from "../../data/persona";
 import type { CollectionId } from "../../data/library";
 
 export interface TimelineEntry {
@@ -107,22 +108,13 @@ export interface UICopy {
     headingAccent: string;
     previewParagraphs: [string, string];
     moreLink: string;
-    photoCaption: string;
     stats: StatItem[];
-    full: {
-      behindDataHeading: string;
-      behindDataParagraphs: string[];
-      beyondHeading: string;
-      beyondParagraphs: string[];
-    };
+    /** Accessible name of the interactive mirror cube in the page's hero. */
+    cubeLabel: string;
     education: {
-      kicker: string;
-      headingLead: string;
-      headingAccent: string;
       institution: string;
       degree: string;
       status: string;
-      today: string;
       milestones: Record<EducationMilestoneId, { title: string; detail: string }>;
     };
     certificates: {
@@ -130,11 +122,11 @@ export interface UICopy {
       headingLead: string;
       headingAccent: string;
       intro: string;
-      hint: string;
-      total: string;
       previous: string;
       next: string;
-      /** Accessible name for the scrollable certificate stack. */
+      /** Accessible name of the button on the front certificate. */
+      enlarge: string;
+      /** Accessible name for the row of certificates. */
       stackLabel: string;
       categories: Record<CertificateCategory, string>;
       issuer: string;
@@ -149,6 +141,16 @@ export interface UICopy {
       preparedBy: string;
       /** Keyed by certificate id (src/data/certificates.ts). */
       descriptions: Record<string, string>;
+    };
+    /** "Beyond technology": a character select where each interest changes the character. */
+    persona: {
+      kicker: string;
+      headingLead: string;
+      headingAccent: string;
+      intro: string;
+      /** Accessible name of the row of interests. */
+      choose: string;
+      modes: Record<PersonaModeId, { name: string; text: string }>;
     };
   };
   experience: {

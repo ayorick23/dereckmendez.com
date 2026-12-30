@@ -2,6 +2,7 @@
 paths:
   - "src/components/HeroCube.astro"
   - "src/scripts/hero-cube.ts"
+  - "src/scripts/cube-scenes.ts"
   - "src/components/SocialLinks.astro"
 ---
 
@@ -10,6 +11,8 @@ paths:
 Contexto: [ADR 0007](../../docs/decisions/0007-canvas-2d-propio-sin-threejs.md) (canvas 2D propio,
 sin Three.js). Estado y reglas de Dereck en `docs/roadmap.md` (sección Rediseño → Hero).
 
+- **Dos escenas, un motor**: `hero-cube.ts` dibuja y `cube-scenes.ts` define la estructura, el recorrido y la forma del
+  cubo. `wall` es la portada (esta regla); `pyramid`, el hero de Sobre mí (regla `about`). Al tocar el motor, revisar las dos.
 - **Isométrico de 30°** (medido en las referencias): verticales a 90°, los otros dos ejes a 30°.
   Proyección paralela, sin perspectiva: así las piezas no se deforman al girar.
 - **Pared**: cubos punteados que solo muestran sus aristas visibles (cada cubo, opaco, tapa las
@@ -24,7 +27,7 @@ sin Three.js). Estado y reglas de Dereck en `docs/roadmap.md` (sección Rediseñ
   cada pieza se veía con distinta transparencia.
 - **Posición**: el CSS decide la zona (`[data-cube-slot]`, columna derecha con proporción
   `1.15fr_1fr` para que el texto respire) y de su centro cuelga la pared. Dentro de la pared, el
-  hueco del cubo está en `SOCKET` (`hero-cube.ts`), en celdas: Dereck lo eligió una celda a la
+  hueco del cubo está en `SOCKET` (`cube-scenes.ts`), en celdas: Dereck lo eligió una celda a la
   derecha y una arriba del centro (2026-12-06), para que el cubo quede cerca del margen derecho.
   Los botones siguen al cubo.
 - **Interacción**: arrastrar sobre una pieza (cursor de dedo) gira su capa: de los dos ejes de esa

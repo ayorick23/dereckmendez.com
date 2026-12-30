@@ -72,20 +72,11 @@ Plan de 5 fases acordado el 2026-11-17.
 
 ### Sobre mí
 
-- [ ] Hero de la página (decidido 2026-12-06): usar la **pirámide de cubos punteados** de la
-      maqueta `desing_reference/prototipos/hero-cubo-pared-y-piramide/` (isométrico de 30°, el
-      cubo sube desde el hueco central), más otros elementos por definir. Las dos propuestas
-      anteriores (A: carrusel de tarjetas detrás de la foto; B: cifras a los lados) no
-      convencieron: siguen sin commit en la carpeta y se descartan al rehacer el hero.
-- [ ] Rediseño del resto de la página:
-  - Quitar la línea de tiempo de la formación universitaria: ya está en Experiencia.
-  - Agregar otros elementos (por definir con Dereck).
-  - Cambiar cómo se muestran los certificados (sin el efecto de vinilos, que ya no le gusta).
-  - Actualizar el listado: Dereck hizo más cursos; pedirle los datos y el PDF de cada uno
-    (`/nuevo-certificado`).
-- [ ] Usar ahí los elementos de identidad de Dereck que no van en el hero: nodos y conexiones
-      (Obsidian), LEGO y rompecabezas, videojuegos de pelea retro en pixel art (idea: una
-      pantalla de selección de personaje). Espacio/estrellas le gusta pero lo ve "quemado".
+- [ ] Rediseño de la página (2026-12-30, en revisión): hero con cubo espejo que sale de una plataforma de cubos, diplomas
+      en fila que caen hacia adelante y "Mismo jugador, distintos modos" (personaje que cambia según el interés). Detalle
+      en `.claude/rules/about.md`.
+- [x] Personaje: sin lentes, barba ni bigote y con zapatos blancos (pedido de Dereck, 2026-12-30).
+- [ ] Los textos de los intereses (`about.persona.modes`) son borradores: faltan detalles reales de Dereck.
 - [ ] Fotos (Dereck aún no las elige).
 - [ ] Descripciones finales de "lo que aprendí" (las actuales son borrador basado en el título
       del curso, salvo Cisco, que sale del diploma).
