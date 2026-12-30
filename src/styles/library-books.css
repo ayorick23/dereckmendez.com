@@ -101,6 +101,24 @@
   opacity: 0.85;
 }
 
+/* A thumbnail (collection fans, lesson sidebar) has no room for words: only the book's icon, large. */
+@container (max-width: 80px) {
+  .lib-cover__kicker,
+  .lib-cover__title,
+  .lib-cover__meta {
+    display: none;
+  }
+  .lib-cover__emblem {
+    width: auto;
+    margin: auto;
+    border: 0;
+  }
+  .lib-cover__icon {
+    width: 46cqi;
+    height: 46cqi;
+  }
+}
+
 /* A book on the shelf ----------------------------------------------------------------------------------------- */
 .lib-book {
   --depth: calc(var(--h) * var(--thick) / 238);
@@ -111,10 +129,25 @@
   height: var(--h);
   perspective: 1100px;
   border-radius: 4px;
-  transition: width 0.7s var(--ease-book);
+  /* Moved aside by a turned book before it in the row (library-books.ts). */
+  translate: var(--push, 0px) 0;
+  transition: translate 0.7s var(--ease-book);
   -webkit-tap-highlight-color: transparent;
 }
+.lib-book[hidden] {
+  display: none;
+}
+.lib-books > .lib-book:not(.is-in) {
+  opacity: 0;
+}
 .lib-book:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+.lib-book.is-turned:focus-visible {
+  outline: none;
+}
+.lib-book.is-turned:focus-visible .lib-book__front {
   outline: 2px solid var(--accent);
   outline-offset: 6px;
 }
@@ -241,16 +274,16 @@
   }
 }
 
-/* Turned to its cover (first click, library-shelf.ts). It widens when its row has room; otherwise it stays in its
-   slot and the cover shows over its neighbours, so no book ever jumps to another row. */
+/* Turned to its cover (first click, library-books.ts). Its slot keeps its size: the cover grows to the right from
+   the spine's left edge and the books after it move over, into the room every row keeps for one cover. */
 .lib-book.is-turned {
   z-index: 3;
 }
-.lib-book.is-turned[data-fit="widen"] {
-  width: var(--w);
+.lib-book.is-turned::after {
+  right: calc(var(--depth) - var(--w));
 }
 .lib-book.is-turned .lib-book__body {
-  transform: translateX(var(--shift, 0px)) translateZ(calc(var(--depth) / -2)) rotateY(0deg);
+  transform: translateX(calc((var(--w) - var(--depth)) / 2)) translateZ(calc(var(--depth) / -2)) rotateY(0deg);
 }
 .lib-book.is-turned .lib-book__front {
   box-shadow: 0 18px 30px -16px rgba(0, 0, 0, 0.7);
@@ -266,7 +299,8 @@
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--row-gap) calc(var(--h) * 0.06);
-  padding: var(--lift) 6px 24px;
+  /* On the right, room for one turned cover next to the thinnest spine (34 of 238, ShelfBook.astro). */
+  padding: var(--lift) calc(6px + var(--w) - var(--h) * 34 / 238) 24px 6px;
   background: linear-gradient(
       transparent var(--h),
       var(--line-2) var(--h) calc(var(--h) + 1px),
@@ -281,7 +315,16 @@
   }
 }
 
+@media (max-width: 639px) {
+  .lib-books {
+    --h: 184px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .lib-books > .lib-book:not(.is-in) {
+    opacity: 1;
+  }
   .lib-book,
   .lib-book__body {
     transition: none;

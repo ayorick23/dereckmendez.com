@@ -14,6 +14,24 @@ const ui = getUI(locale);
 const t = ui.library;
 const { books, collections } = getShelf(locale);
 const totalLessons = books.reduce((sum, b) => sum + b.lessons, 0);
+const summary = (count: number, lessons: number) =>
+  `${fill(t.booksMany, { n: count })} · ${lessonCount(lessons, locale)}`;
+const pills = [
+  {
+    id: "all",
+    label: t.allBooks,
+    heading: t.shelfTitle,
+    total: summary(books.length, totalLessons),
+    description: undefined,
+  },
+  ...collections.map((c) => ({
+    id: c.id,
+    label: c.name,
+    heading: c.name,
+    total: summary(c.books.length, c.lessons),
+    description: c.description,
+  })),
+];
 ---
 
 <div class="pb-[90px]">
@@ -43,10 +61,14 @@ const totalLessons = books.reduce((sum, b) => sum + b.lessons, 0);
 
   <div data-lib-root>
     <section class="mx-auto w-full max-w-[1240px] px-8 pb-4" aria-labelledby="lib-collections-title">
-      <h2 id="lib-collections-title" class="mb-1 font-mono text-[10.5px] tracking-[0.1em] text-ink-2 uppercase">
+      <h2
+        data-reveal
+        id="lib-collections-title"
+        class="mb-1 font-mono text-[10.5px] tracking-[0.1em] text-ink-2 uppercase"
+      >
         {t.collectionsTitle}
       </h2>
-      <div class="lib-collections">
+      <div data-reveal-children class="lib-collections">
         {collections.map((c) => (
           <button
             type="button"
@@ -62,9 +84,7 @@ const totalLessons = books.reduce((sum, b) => sum + b.lessons, 0);
             </span>
             <span class="lib-collection__text">
               <span class="lib-collection__name">{c.name}</span>
-              <span class="lib-collection__meta">
-                {fill(t.booksMany, { n: c.books.length })} · {lessonCount(c.lessons, locale)}
-              </span>
+              <span class="lib-collection__meta">{summary(c.books.length, c.lessons)}</span>
             </span>
           </button>
         ))}
@@ -72,36 +92,50 @@ const totalLessons = books.reduce((sum, b) => sum + b.lessons, 0);
     </section>
 
     <section class="mx-auto w-full max-w-[1240px] px-8 pt-4 pb-6" aria-labelledby="lib-shelf-title">
-      <div class="mb-2 flex flex-wrap items-end justify-between gap-4">
-        <div class="flex items-baseline gap-3">
-          <h2 id="lib-shelf-title" class="font-display text-[22px] font-semibold tracking-[-0.02em]">
-            {t.shelfTitle}
-          </h2>
-          <span class="font-mono text-[11.5px] text-ink-3" data-lib-count>
-            {fill(t.booksMany, { n: books.length })} · {lessonCount(totalLessons, locale)}
-          </span>
-          <button type="button" class="lib-chip" data-lib-filter="all" aria-pressed="true">
-            {t.allBooks}
-          </button>
+      <div data-reveal class="mb-6">
+        <div
+          role="group"
+          aria-label={t.collectionsTitle}
+          data-lib-pills
+          class="dm-tools-filter relative flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-veil p-1"
+        >
+          <span data-lib-indicator aria-hidden="true" class="dm-tools-indicator"></span>
+          {pills.map((pill) => (
+            <button
+              type="button"
+              data-lib-filter={pill.id}
+              data-lib-name={pill.heading}
+              data-lib-total={pill.total}
+              data-lib-text={pill.description}
+              aria-pressed={pill.id === "all" ? "true" : "false"}
+              class="dm-tools-tab dm-pf-tab"
+            >
+              {pill.label}
+            </button>
+          ))}
         </div>
       </div>
-
-      {collections.map((c) => (
-        <div class="lib-shelf" data-lib-shelf={c.id}>
-          <div class="lib-shelf__label">
-            <h3 class="lib-shelf__name">{c.name}</h3>
-            <p class="lib-shelf__desc">{c.description}</p>
-            <span class="lib-shelf__meta">
-              {fill(t.booksMany, { n: c.books.length })} · {lessonCount(c.lessons, locale)}
-            </span>
-          </div>
-          <div class="lib-books">
-            {c.books.map((book) => (
-              <ShelfBook book={book} locale={locale} />
-            ))}
-          </div>
+      <div data-reveal class="mb-2">
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2
+            id="lib-shelf-title"
+            class="scroll-mt-[110px] font-display text-[22px] font-semibold tracking-[-0.02em]"
+            data-lib-title
+          >
+            {t.shelfTitle}
+          </h2>
+          <span class="font-mono text-[11.5px] text-ink-3" data-lib-count aria-live="polite">
+            {summary(books.length, totalLessons)}
+          </span>
         </div>
-      ))}
+        <p class="mt-1 font-display text-[14px] leading-[1.5] text-ink-2" data-lib-description hidden></p>
+      </div>
+
+      <div class="lib-books" data-lib-shelf>
+        {books.map((book) => (
+          <ShelfBook book={book} locale={locale} />
+        ))}
+      </div>
     </section>
 
     {books.map((book) => (

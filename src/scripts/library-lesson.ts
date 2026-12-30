@@ -57,22 +57,29 @@ export function initLibraryLesson() {
     once: true,
   });
 
-  // Outline: mark the last heading that has scrolled past the top third of the window ---------------------------
+  // Outline: mark the last heading that has scrolled past the top third of the window. Over the last screen that
+  // line slides down to the bottom edge, so the final sections, which can't scroll any higher, get their turn too.
+  // A section picked by its link stays marked until the reader scrolls on their own.
   const links = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-lib-outline-link]"));
   const headings = links
     .map((a) => document.getElementById(a.dataset.libOutlineLink!))
     .filter((h): h is HTMLElement => !!h);
   if (!headings.length) return;
 
+  const byId = (hash: string) => headings.find((h) => h.id === decodeURIComponent(hash.slice(1)));
+  let picked = byId(location.hash);
   let ticking = false;
   const sync = () => {
     ticking = false;
-    const line = window.innerHeight / 3;
+    const height = window.innerHeight;
+    const left = document.documentElement.scrollHeight - height - window.scrollY;
+    const line = height / 3 + (height * 2 * Math.max(0, 1 - left / height)) / 3;
     let active = headings[0];
     for (const h of headings) {
       if (h.getBoundingClientRect().top <= line) active = h;
       else break;
     }
+    active = picked ?? active;
     links.forEach((a) => a.toggleAttribute("data-active", a.dataset.libOutlineLink === active.id));
   };
   const onScroll = () => {
@@ -81,9 +88,28 @@ export function initLibraryLesson() {
       requestAnimationFrame(sync);
     }
   };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  document.addEventListener("astro:before-swap", () => window.removeEventListener("scroll", onScroll), {
-    once: true,
+  const release = () => (picked = undefined);
+  const controller = new AbortController();
+  const options = { passive: true, signal: controller.signal };
+  window.addEventListener("scroll", onScroll, options);
+  window.addEventListener("wheel", release, options);
+  window.addEventListener("touchmove", release, options);
+  // Also the scrollbar; a press on a link is followed by its click, which picks again.
+  window.addEventListener("pointerdown", release, options);
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(event.key)) release();
+    },
+    options,
+  );
+  root.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as HTMLElement).closest<HTMLAnchorElement>("a[href]");
+    if (!link || link.pathname !== location.pathname) return;
+    picked = byId(link.hash);
+    sync();
   });
+  document.addEventListener("astro:before-swap", () => controller.abort(), { once: true });
   sync();
 }

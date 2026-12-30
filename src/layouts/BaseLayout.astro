@@ -14,9 +14,11 @@ interface Props {
   ogImage?: string;
   /** Keep the page out of search results and skip canonical/hreflang (e.g. the 404 page, served at any missing URL). */
   noindex?: boolean;
+  /** Path of the original when this page is a copy of it (the library's lessons). Such pages declare no hreflang. */
+  canonicalPath?: string;
 }
 
-const { pageTitle, description, ogImage, noindex = false } = Astro.props;
+const { pageTitle, description, ogImage, noindex = false, canonicalPath } = Astro.props;
 const locale = resolveLocale(Astro.currentLocale);
 const ui = getUI(locale);
 
@@ -25,7 +27,7 @@ const title = pageTitle
   : `Dereck Mendez — ${ui.meta.titleSuffix}`;
 const metaDescription = description ?? ui.meta.description;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const canonicalURL = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
 const alternatePath = getAlternatePath(Astro.url.pathname, locale);
 const alternateLocale = locale === "en" ? "es" : "en";
 
@@ -62,9 +64,13 @@ const personSchema = {
     ) : (
       <>
         <link rel="canonical" href={canonicalURL} />
-        <link rel="alternate" hreflang={locale} href={new URL(Astro.url.pathname, Astro.site)} />
-        <link rel="alternate" hreflang={alternateLocale} href={new URL(alternatePath, Astro.site)} />
-        <link rel="alternate" hreflang="x-default" href={new URL(localizePath("/", "en"), Astro.site)} />
+        {!canonicalPath && (
+          <>
+            <link rel="alternate" hreflang={locale} href={new URL(Astro.url.pathname, Astro.site)} />
+            <link rel="alternate" hreflang={alternateLocale} href={new URL(alternatePath, Astro.site)} />
+            <link rel="alternate" hreflang="x-default" href={new URL(localizePath("/", "en"), Astro.site)} />
+          </>
+        )}
       </>
     )}
 
