@@ -1,0 +1,143 @@
+---
+import SectionHeader from "./SectionHeader.astro";
+import { personaModes } from "../data/persona";
+import { getUI, resolveLocale } from "../lib/i18n";
+
+const copy = getUI(resolveLocale(Astro.currentLocale)).about.persona;
+/** Each row of an icon as runs of the same color, so it takes few rectangles. */
+const runs = (icon: string[]) =>
+  icon.flatMap((row, y) =>
+    [...row.matchAll(/(a+|b+|c+)/g)].map((m) => ({ x: m.index, y, width: m[0].length, tone: m[0][0] })),
+  );
+---
+
+<section
+  data-persona
+  class="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-[10px] px-8 pt-[50px] pb-[110px] lg:grid-cols-[1fr_1.1fr] lg:gap-10"
+>
+  <div data-reveal>
+    <SectionHeader kicker={copy.kicker} headingLead={copy.headingLead} headingAccent={copy.headingAccent}>
+      <p class="max-w-[460px] font-display text-[15.5px] leading-[1.65] text-ink-2">{copy.intro}</p>
+    </SectionHeader>
+
+    <div class="mb-7 flex gap-2 sm:gap-[10px]" role="group" aria-label={copy.choose}>
+      {personaModes.map(({ id, icon }, i) => (
+        <button
+          type="button"
+          class="dm-persona__mode"
+          data-persona-mode={id}
+          aria-pressed={i === 0 ? "true" : "false"}
+          aria-label={copy.modes[id].name}
+        >
+          <svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+            {runs(icon).map(({ x, y, width, tone }) => (
+              <rect x={x} y={y} width={width} height="1.02" class={`dm-px-${tone}`} />
+            ))}
+          </svg>
+        </button>
+      ))}
+    </div>
+
+    <div class="min-h-[112px] border-l-2 border-accent pl-[18px]" aria-live="polite">
+      {personaModes.map(({ id }, i) => (
+        <div data-persona-text={id} hidden={i > 0}>
+          <h3 class="mb-2 font-display text-[22px] leading-[1.25] font-semibold tracking-[-0.02em]">
+            {copy.modes[id].name}
+          </h3>
+          <p class="max-w-[460px] font-display text-[15.5px] leading-[1.65] text-ink-2">{copy.modes[id].text}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <canvas
+    data-persona-stage
+    aria-hidden="true"
+    class="order-first h-[400px] w-full cursor-grab touch-pan-y select-none active:cursor-grabbing lg:order-none lg:h-[min(76vh,620px)]"
+  ></canvas>
+</section>
+
+<script>
+  import { initPersona } from "../scripts/persona";
+  document.addEventListener("astro:page-load", initPersona);
+</script>
+
+<style>
+  .dm-persona__mode {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    max-width: 74px;
+    aspect-ratio: 1;
+    padding: clamp(11px, 1.2vw, 16px);
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: var(--veil);
+    cursor: pointer;
+    transition:
+      translate 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .dm-persona__mode svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+  }
+  .dm-px-a {
+    fill: var(--ink-2);
+  }
+  .dm-px-b {
+    fill: var(--ink);
+  }
+  .dm-px-c {
+    fill: var(--ink-3);
+  }
+  .dm-persona__mode:hover {
+    translate: 0 -3px;
+    border-color: var(--ink-3);
+  }
+  .dm-persona__mode:hover svg,
+  .dm-persona__mode[aria-pressed="true"] svg {
+    opacity: 1;
+  }
+  .dm-persona__mode[aria-pressed="true"] {
+    border-color: transparent;
+  }
+  .dm-persona__mode[aria-pressed="true"] .dm-px-a {
+    fill: var(--accent);
+  }
+  .dm-persona__mode:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 8px;
+  }
+  /* The classic select cursor: four blinking corners. */
+  .dm-persona__mode[aria-pressed="true"]::after {
+    --tick: linear-gradient(var(--accent) 0 0);
+    content: "";
+    position: absolute;
+    inset: -5px;
+    background:
+      var(--tick) 0 0 / 16px 3px,
+      var(--tick) 0 0 / 3px 16px,
+      var(--tick) 100% 0 / 16px 3px,
+      var(--tick) 100% 0 / 3px 16px,
+      var(--tick) 0 100% / 16px 3px,
+      var(--tick) 0 100% / 3px 16px,
+      var(--tick) 100% 100% / 16px 3px,
+      var(--tick) 100% 100% / 3px 16px;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dm-persona__mode[aria-pressed="true"]::after {
+      animation: dm-persona-blink 1s steps(2, jump-none) infinite;
+    }
+  }
+  @keyframes dm-persona-blink {
+    50% {
+      opacity: 0.35;
+    }
+  }
+</style>

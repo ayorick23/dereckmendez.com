@@ -1,11 +1,22 @@
 ---
 import type { UICopy } from "../content/i18n/types";
+import type { CubeSceneName } from "../scripts/cube-scenes";
 
 interface Props {
   ui: UICopy;
+  /** The structure the cube comes out of (scripts/cube-scenes.ts). */
+  scene?: CubeSceneName;
+  label?: string;
+  /** Size and place of the slot, where the cube rests. */
+  class?: string;
 }
 
-const { ui } = Astro.props;
+const {
+  ui,
+  scene = "wall",
+  label = ui.hero.cube.label,
+  class: className = "h-[360px] self-center lg:h-[min(56vh,480px)]",
+} = Astro.props;
 const copy = ui.hero.cube;
 ---
 
@@ -13,16 +24,27 @@ const copy = ui.hero.cube;
   The canvases cover the whole hero (the dotted wall crosses the screen); the slot only marks where
   the cube rests, so its position and size are decided here in CSS, not in the script.
 -->
-<canvas data-cube-bg aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
+<canvas
+  data-cube-bg
+  data-cube-scene={scene}
+  aria-hidden="true"
+  class="pointer-events-none absolute inset-0 h-full w-full"
+></canvas>
 <!-- The color blobs sit over the wall (tinting its cubes) and under the Rubik's cube. -->
 <div class="dm-hero-aurora pointer-events-none absolute inset-0" aria-hidden="true"></div>
-<canvas data-cube-canvas aria-hidden="true" class="absolute inset-0 h-full w-full touch-pan-y select-none"></canvas>
+<canvas
+  data-cube-canvas
+  data-cube-scene={scene}
+  aria-hidden="true"
+  class="absolute inset-0 h-full w-full touch-pan-y select-none"
+></canvas>
 
 <div
   data-cube-slot
   role="group"
-  aria-label={copy.label}
-  class="pointer-events-none relative z-10 h-[360px] w-full self-center lg:h-[min(56vh,480px)]"
+  aria-label={label}
+  data-cube-scene={scene}
+  class:list={["pointer-events-none relative z-10 w-full", className]}
 >
   <div
     data-cube-controls
@@ -46,6 +68,17 @@ const copy = ui.hero.cube;
 </div>
 
 <style>
+  /* The pyramid runs past the bottom of the hero: it fades out there instead of being cut. */
+  [data-cube-bg][data-cube-scene="pyramid"] {
+    mask-image: linear-gradient(#000 calc(100% - 130px), transparent);
+  }
+  /* Its buttons sit over the dotted cubes and need a surface of their own. */
+  [data-cube-scene="pyramid"] [data-cube-controls] {
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--bg);
+  }
   .dm-hero-aurora {
     background: var(--gradient-aurora, none);
     filter: blur(50px);

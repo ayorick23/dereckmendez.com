@@ -1,6 +1,8 @@
 /**
- * Hero cube: a glass Rubik's cube that slides out of a dotted isometric wall, solves itself and then
- * turns slowly; it can be dragged freely and scrambled/sorted with two buttons.
+ * Hero cube: a glass cube that slides out of a dotted isometric structure, solves itself and then
+ * turns slowly; it can be dragged freely and scrambled/sorted with two buttons. The structure, the
+ * path and the cube's shape come from its scene (scripts/cube-scenes.ts): a Rubik's cube out of a
+ * wall on the home page, a mirror cube out of a pyramid on the About page.
  *
  * Canvas 2D with true isometric projection (30° axes, verticals at 90°) and no perspective, so
  * pieces keep their shape while turning (ADR 0007: no Three.js). Each piece is drawn as one rounded
@@ -8,9 +10,8 @@
  * a blurred copy of the wall (frosted glass).
  */
 
-type Vec = [number, number, number];
-type Mat = number[];
-type Pt = [number, number];
+import { add, ap, boxFace, depthOf, mul, rot, scl, sub, VIEW, type Mat, type Pt, type Vec } from "../lib/isometric";
+import { cubeScenes, type CubeSceneName } from "./cube-scenes";
 
 interface Cubie {
   home: Vec;
@@ -30,20 +31,13 @@ interface Clip {
 }
 
 const ID: Mat = [1, 0, 0, 0, 1, 0, 0, 0, 1];
-/** Every cube (wall and Rubik) is 0.84 wide on a pitch of 1, so the gaps show. */
+/** Half of a piece: 0.84 wide on a pitch of 1, so the gaps show. */
 const HALF = 0.42;
 /** World radius of the rounded edges. */
 const ROUND = 0.11;
-/** The wall cells' front surface: the plane the cube slides out of. */
-const WALL_FRONT = -0.5 + HALF;
-/** The slot's center is where this point of the scene lands on screen; the wall hangs from it. */
-const SCENE_ORIGIN: Vec = [0, 0, 1.55];
-/** Where the cube's 3×3 socket sits in the wall, in cells (+x = right along the wall, +y = up). */
-const SOCKET: Vec = [1, 1, 0];
-const CUBE_START: Vec = [SOCKET[0], SOCKET[1], -1.5];
-/** Just clear of the wall: the back of the cube ends a little in front of it. */
-const CUBE_END: Vec = [SOCKET[0], SOCKET[1], 1.55];
 const SCRAMBLE_MOVES = 18;
+/** Fewer turns when it breaks up in front of the visitor. */
+const BREAK_UP_MOVES = 12;
 /** How far the pieces spread apart in the exploded view (1 = touching grid). */
 const EXPLODE_SPREAD = 0.55;
 const LONG_PRESS_MS = 450;
@@ -53,45 +47,13 @@ const SMALL_FRAME_MS = 1000 / 30;
 /** Arcs of the rounded outlines become straight segments of at most this angle. */
 const ARC_STEP = Math.PI / 12;
 
-function rot(axis: number, a: number): Mat {
-  const c = Math.cos(a);
-  const s = Math.sin(a);
-  if (axis === 0) return [1, 0, 0, 0, c, -s, 0, s, c];
-  if (axis === 1) return [c, 0, s, 0, 1, 0, -s, 0, c];
-  return [c, -s, 0, s, c, 0, 0, 0, 1];
-}
-
-function mul(a: Mat, b: Mat): Mat {
-  const o = new Array<number>(9);
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 3; c++) o[r * 3 + c] = a[r * 3] * b[c] + a[r * 3 + 1] * b[3 + c] + a[r * 3 + 2] * b[6 + c];
-  }
-  return o;
-}
-
-const ap = (m: Mat, v: Vec): Vec => [
-  m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
-  m[3] * v[0] + m[4] * v[1] + m[5] * v[2],
-  m[6] * v[0] + m[7] * v[1] + m[8] * v[2],
-];
-const add = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const scl = (a: Vec, k: number): Vec => [a[0] * k, a[1] * k, a[2] * k];
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const roundMat = (m: Mat): Mat => m.map((n) => Math.round(n));
 const roundVec = (v: Vec): Vec => [Math.round(v[0]), Math.round(v[1]), Math.round(v[2])];
 
-/** Isometric view: +x goes down-right at 30°, +z down-left at 30°, +y straight up. */
-const VIEW = mul(rot(0, Math.atan(1 / Math.SQRT2)), rot(1, -Math.PI / 4));
 const SCREEN_RIGHT: Vec = [VIEW[0], VIEW[1], VIEW[2]];
 const SCREEN_UP: Vec = [VIEW[3], VIEW[4], VIEW[5]];
-const depthOf = (p: Vec) => ap(VIEW, p)[2];
-const LOCAL: Vec[] = [
-  [1, 0, 0],
-  [0, 1, 0],
-  [0, 0, 1],
-];
 
 type Quat = [number, number, number, number];
 
@@ -305,6 +267,7 @@ export function initHeroCube() {
   )
     return;
   cv.dataset.initialized = "true";
+  const scene = cubeScenes[(cv.dataset.cubeScene ?? "wall") as CubeSceneName];
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const controller = new AbortController();
@@ -322,8 +285,8 @@ export function initHeroCube() {
   let small = false;
   let unit = 60;
   let anchor: Pt = [0, 0];
-  /** Scene point that lands on the slot's center: the wall on wide screens, the cube on narrow ones. */
-  let origin: Vec = SCENE_ORIGIN;
+  /** Scene point the drawing hangs from inside the slot. */
+  let origin: Vec = scene.origin.wide;
 
   const project = (p: Vec): Pt => {
     const v = ap(VIEW, sub(p, origin));
@@ -342,21 +305,29 @@ export function initHeroCube() {
     bg!.height = Math.round(H * dpr);
     cv!.width = Math.round(W * cubeDpr);
     cv!.height = Math.round(H * cubeDpr);
-    // Below the two-column layout the cube is centered on its own; leave room below it for the buttons.
-    origin = small ? CUBE_END : SCENE_ORIGIN;
-    anchor = [s.left - r.left + s.width / 2, s.top - r.top + (s.height - 36) / 2];
-    unit = Math.min(s.width, s.height - 36) / 6.6;
+    // Leave room below the cube for the buttons.
+    const layout = small ? "small" : "wide";
+    origin = scene.origin[layout];
+    anchor = [s.left - r.left + s.width * scene.anchorX[layout], s.top - r.top + (s.height - 36) / 2];
+    unit = scene.unit(s.width, s.height);
     // The buttons follow the cube's resting point, wherever the socket is.
-    const [restX, restY] = project(CUBE_END);
+    const [restX, restY] = project(scene.end);
     controls!.style.left = `${restX - (s.left - r.left)}px`;
-    controls!.style.top = `${restY - (s.top - r.top) + 2.75 * unit}px`;
+    controls!.style.top = `${scene.controlsTop(restY - (s.top - r.top), unit, s.height)}px`;
     drawBackground();
     wake();
   }
 
   // ---- Theme -----------------------------------------------------------------------------------
 
-  const colors = { faces: [] as number[][], glass: [0, 0, 0, 0.6], faceAlpha: 0.55, lattice: "", surface: "" };
+  const colors = {
+    faces: [] as number[][],
+    glass: [0, 0, 0, 0.6],
+    faceAlpha: 0.55,
+    lattice: "",
+    solid: "",
+    surface: "",
+  };
   function readTheme() {
     const st = getComputedStyle(document.documentElement);
     const v = (name: string) => st.getPropertyValue(name).trim();
@@ -367,50 +338,27 @@ export function initHeroCube() {
     colors.glass = parseColor(v("--cube-glass"));
     colors.faceAlpha = parseFloat(v("--cube-face-alpha")) || 0.55;
     colors.lattice = v("--cube-lattice");
+    colors.solid = v("--cube-lattice-solid");
     colors.surface = v("--bg");
     drawBackground();
     wake();
   }
 
-  // ---- The dotted wall (static: redrawn on resize and theme change) -----------------------------
-
-  function cubeFace(center: Vec, n: Vec): Vec[] {
-    const a = n.findIndex((x) => x !== 0);
-    const u: Vec = [0, 0, 0];
-    const w: Vec = [0, 0, 0];
-    u[(a + 1) % 3] = HALF;
-    w[(a + 2) % 3] = HALF;
-    const fc = add(center, scl(n, HALF));
-    return (
-      [
-        [-1, -1],
-        [1, -1],
-        [1, 1],
-        [-1, 1],
-      ] as const
-    ).map(([su, sw]) => add(fc, add(scl(u, su), scl(w, sw))));
-  }
+  // ---- The dotted structure (static: redrawn on resize and theme change) -----------------------------
 
   function drawBackground() {
     if (!W || !colors.lattice) return;
     bctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
     bctx!.clearRect(0, 0, W, H);
     const margin = unit * 2;
-    const cells: Vec[] = [];
-    for (let i = -80; i <= 80; i++) {
-      for (let j = -2; j <= 60; j++) {
-        if (Math.abs(i - SOCKET[0]) <= 1 && Math.abs(j - SOCKET[1]) <= 1) continue; // the socket
-        const c: Vec = [i, j, -0.5];
-        const [x, y] = project(c);
-        if (x > -margin && x < W + margin && y > -margin && y < H + margin) cells.push(c);
-      }
-    }
-    cells.sort((a, b) => depthOf(a) - depthOf(b));
+    const cells = scene.cells().filter(({ c }) => {
+      const [x, y] = project(c);
+      return x > -margin && x < W + margin && y > -margin && y < H + margin;
+    });
+    cells.sort((a, b) => depthOf(a.c) - depthOf(b.c));
+    const half: Vec = [scene.latticeHalf, scene.latticeHalf, scene.latticeHalf];
     bctx!.lineCap = "round";
     bctx!.lineJoin = "round";
-    bctx!.setLineDash([0, 6]);
-    bctx!.lineWidth = 1.8;
-    bctx!.strokeStyle = colors.lattice;
     bctx!.fillStyle = colors.surface;
     // Only the three faces turned to the viewer: each cube hides its own back edges.
     const normals: Vec[] = [
@@ -418,9 +366,12 @@ export function initHeroCube() {
       [0, 1, 0],
       [0, 0, 1],
     ];
-    for (const c of cells) {
+    for (const { c, solid } of cells) {
+      bctx!.setLineDash(solid ? [] : [0, 6]);
+      bctx!.lineWidth = solid ? 1.4 : 1.8;
+      bctx!.strokeStyle = solid ? colors.solid : colors.lattice;
       for (const n of normals) {
-        const pts = cubeFace(c, n).map(project);
+        const pts = boxFace(c, n, half).map(project);
         bctx!.beginPath();
         pts.forEach((p, i) => (i ? bctx!.lineTo(p[0], p[1]) : bctx!.moveTo(p[0], p[1])));
         bctx!.closePath();
@@ -431,12 +382,26 @@ export function initHeroCube() {
     bctx!.setLineDash([]);
 
     // On narrow screens the wall rises behind the copy: fade it out up there.
-    if (small) {
+    if (scene.fade === "above-on-small" && small) {
       bctx!.globalCompositeOperation = "destination-in";
       const fadeTo = anchor[1] - unit * 2.5;
       const g = bctx!.createLinearGradient(0, fadeTo - unit * 3, 0, fadeTo);
       g.addColorStop(0, "rgba(0,0,0,0.12)");
       g.addColorStop(1, "rgba(0,0,0,1)");
+      bctx!.fillStyle = g;
+      bctx!.fillRect(0, 0, W, H);
+      bctx!.globalCompositeOperation = "source-over";
+    }
+
+    // The structure carries on behind the copy, faded so it never competes with the text.
+    if (scene.fade === "behind-copy" && !small) {
+      const copy = hero!.querySelector("[data-cube-copy]");
+      const copyLeft = copy ? copy.getBoundingClientRect().left - hero!.getBoundingClientRect().left : W;
+      const from = anchor[0] + unit * 4.6;
+      const g = bctx!.createLinearGradient(from, 0, Math.max(from + 80, copyLeft + 10), 0);
+      g.addColorStop(0, "rgba(0,0,0,1)");
+      g.addColorStop(1, "rgba(0,0,0,0.2)");
+      bctx!.globalCompositeOperation = "destination-in";
       bctx!.fillStyle = g;
       bctx!.fillRect(0, 0, W, H);
       bctx!.globalCompositeOperation = "source-over";
@@ -455,7 +420,7 @@ export function initHeroCube() {
     glassPattern?.setTransform(new DOMMatrix().scale(1 / cubeDpr));
   }
 
-  // ---- The Rubik's cube ------------------------------------------------------------------------
+  // ---- The cube ---------------------------------------------------------------------------------
 
   const cubies: Cubie[] = [];
   for (let x = -1; x <= 1; x++) {
@@ -463,6 +428,23 @@ export function initHeroCube() {
       for (let z = -1; z <= 1; z++) cubies.push({ home: [x, y, z], pos: [x, y, z], rot: ID });
     }
   }
+
+  /** Center of the whole cube seen from its core, where the layers turn. */
+  const coreOffset = scene.extents.map(([back, front]) => (front - back) / 2) as Vec;
+  /** Each piece's half sizes, and how far its center is from its place in the 3×3×3 grid. */
+  const shapes = new Map(
+    cubies.map((c) => {
+      const offset: Vec = [0, 0, 0];
+      const half: Vec = [0, 0, 0];
+      c.home.forEach((v, i) => {
+        const lo = v < 0 ? -scene.extents[i][0] : v - 0.5;
+        const hi = v > 0 ? scene.extents[i][1] : v + 0.5;
+        offset[i] = (lo + hi) / 2 - v;
+        half[i] = (hi - lo) / 2 - (0.5 - HALF);
+      });
+      return [c, { offset, half }] as const;
+    }),
+  );
 
   function commit(m: Move) {
     const r = roundMat(rot(m.axis, (m.dir * Math.PI) / 2));
@@ -597,11 +579,22 @@ export function initHeroCube() {
     run(moves, 120, afterTurn);
   }
 
+  /** Entrance of the scenes whose cube comes out whole: it breaks up and puts itself back together. */
+  function breakUp() {
+    if (isBusy()) return;
+    const moves = randomMoves(BREAK_UP_MOVES);
+    history = moves.slice();
+    run(moves, 170, () => {
+      afterTurn();
+      setTimeout(solve, 1500);
+    });
+  }
+
   function turnBy(dx: number, dy: number) {
     model = mul(axisRotation(SCREEN_RIGHT, dy), mul(axisRotation(SCREEN_UP, dx), model));
   }
 
-  history = randomMoves(SCRAMBLE_MOVES);
+  if (scene.entrance === "scrambled") history = randomMoves(SCRAMBLE_MOVES);
   history.forEach(commit);
   if (reduceMotion) {
     // Already out and sorted: no entrance, no self-solving.
@@ -846,10 +839,17 @@ export function initHeroCube() {
     ctx!.closePath();
   }
 
-  function drawPiece(c: Cubie, orient: Mat, center: Vec, a: number, clip: Clip | null) {
-    const inner = HALF - ROUND;
+  /** Tint of a face: the single-color cube is told apart by a lighter top. */
+  function faceColor(f: { sticker: number; up: number }) {
+    return scene.singleColor ? mixWhite(colors.faces[0], f.up * 0.34) : colors.faces[f.sticker];
+  }
+
+  function drawPiece(c: Cubie, orient: Mat, gridCenter: Vec, a: number, clip: Clip | null) {
+    const { offset, half } = shapes.get(c)!;
+    const center = add(gridCenter, ap(orient, offset));
+    const inner = half.map((v) => v - ROUND);
     const corner = (sx: number, sy: number, sz: number): Vec =>
-      add(center, ap(orient, [sx * inner, sy * inner, sz * inner]));
+      add(center, ap(orient, [sx * inner[0], sy * inner[1], sz * inner[2]]));
 
     // Outline: hull of the inner box (cut at the wall while it slides out), grown by ROUND.
     const innerClip = clip ? { axis: clip.axis, min: clip.min - ROUND - 0.005 } : null;
@@ -871,33 +871,23 @@ export function initHeroCube() {
     const hull = convexHull(pts);
     if (hull.length < 3) return;
 
-    const faces: { ax: number; s: number; pts: Pt[]; facing: boolean; sticker: number; z: number }[] = [];
+    const faces: { ax: number; s: number; pts: Pt[]; facing: boolean; sticker: number; z: number; up: number }[] = [];
     for (let ax = 0; ax < 3; ax++) {
       for (const s of [1, -1]) {
         const nl: Vec = [0, 0, 0];
         nl[ax] = s;
         const n = ap(orient, nl);
         const z = ap(VIEW, n)[2];
-        const u = ap(orient, LOCAL[(ax + 1) % 3]);
-        const w = ap(orient, LOCAL[(ax + 2) % 3]);
-        const fc = add(center, scl(n, HALF));
-        let world = (
-          [
-            [-1, -1],
-            [1, -1],
-            [1, 1],
-            [-1, 1],
-          ] as const
-        ).map(([su, sw]) => add(fc, scl(add(scl(u, su), scl(w, sw)), HALF)));
+        let world = boxFace([0, 0, 0], nl, half).map((v) => add(center, ap(orient, v)));
         if (clip) world = clipPolygon(world, clip);
         if (world.length < 3) continue;
         const sticker = c.home[ax] === s ? ax * 2 + (s > 0 ? 0 : 1) : -1;
-        faces.push({ ax, s, pts: world.map(project), facing: z > 1e-4, sticker, z });
+        faces.push({ ax, s, pts: world.map(project), facing: z > 1e-4, sticker, z, up: Math.max(0, n[1]) });
       }
     }
     const front = faces.filter((f) => f.facing);
     const lead = front.filter((f) => f.sticker >= 0).sort((f1, f2) => f2.z - f1.z)[0];
-    const edge = lead ? colors.faces[lead.sticker] : [200, 210, 230];
+    const edge = lead ? faceColor(lead) : scene.singleColor ? colors.faces[0] : [200, 210, 230];
     const edgeLight = mixWhite(edge, 0.45);
     const R = ROUND * unit;
 
@@ -917,9 +907,7 @@ export function initHeroCube() {
       if (pts.length < 3) continue;
       polygon(pts);
       ctx!.fillStyle =
-        f.sticker < 0
-          ? rgba(colors.glass, Math.min(1, colors.glass[3] * a))
-          : rgba(colors.faces[f.sticker], colors.faceAlpha * a);
+        f.sticker < 0 ? rgba(colors.glass, Math.min(1, colors.glass[3] * a)) : rgba(faceColor(f), colors.faceAlpha * a);
       ctx!.fill();
     }
 
@@ -933,9 +921,9 @@ export function initHeroCube() {
         const t = 3 - f1.ax - f2.ax;
         const end = (sign: number): Vec => {
           const l: Vec = [0, 0, 0];
-          l[f1.ax] = f1.s * (HALF - ROUND * 0.35);
-          l[f2.ax] = f2.s * (HALF - ROUND * 0.35);
-          l[t] = sign * inner;
+          l[f1.ax] = f1.s * (half[f1.ax] - ROUND * 0.35);
+          l[f2.ax] = f2.s * (half[f2.ax] - ROUND * 0.35);
+          l[t] = sign * inner[t];
           return add(center, ap(orient, l));
         };
         const seg = clipSegment(end(-1), end(1), clip);
@@ -976,12 +964,14 @@ export function initHeroCube() {
     const te = phase === "emerging" ? easeInOut(Math.min(1, emergeT)) : 1 - slideBack;
     const view = slerpMat(model, ID, settle);
     const spread = 1 + EXPLODE_SPREAD * easeInOut(explode);
+    // It turns around the middle of the whole cube, not around its core.
+    const core = ap(view, coreOffset);
     const T: Vec = [
-      lerp(CUBE_START[0], CUBE_END[0], te),
-      lerp(CUBE_START[1], CUBE_END[1], te),
-      lerp(CUBE_START[2], CUBE_END[2], te),
+      lerp(scene.start[0], scene.end[0], te),
+      lerp(scene.start[1], scene.end[1], te),
+      lerp(scene.start[2], scene.end[2], te),
     ];
-    const clip: Clip | null = te < 1 ? { axis: 2, min: WALL_FRONT - 0.01 } : null;
+    const clip: Clip | null = te < 1 ? scene.clip : null;
     cubeCenter = project(T);
     const anim = manual
       ? rot(manual.axis, manual.angle)
@@ -993,7 +983,7 @@ export function initHeroCube() {
     const pieces = cubies.map((c) => {
       const turning = anim && turningLayer && c.pos[turningLayer.axis] === turningLayer.layer;
       const orient = mul(view, turning ? mul(anim, c.rot) : c.rot);
-      const center = add(T, ap(view, scl(turning ? ap(anim, c.pos) : c.pos, spread)));
+      const center = add(sub(T, core), ap(view, scl(turning ? ap(anim, c.pos) : c.pos, spread)));
       return { c, orient, center, depth: depthOf(center) };
     });
     pieces.sort((p1, p2) => p1.depth - p2.depth);
@@ -1050,7 +1040,7 @@ export function initHeroCube() {
         emergeT = 1;
         phase = "ready";
         updateButtons();
-        setTimeout(solve, 600);
+        setTimeout(scene.entrance === "solved" ? breakUp : solve, 600);
       }
     }
     if (!current && queue.length) current = { move: queue.shift()!, t: 0 };

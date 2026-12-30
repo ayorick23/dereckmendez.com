@@ -2,40 +2,53 @@
 paths:
   - "src/components/views/AboutView.astro"
   - "src/components/Certificates.astro"
-  - "src/components/Education.astro"
+  - "src/components/PersonaSelect.astro"
   - "src/scripts/certificates.ts"
-  - "src/scripts/education.ts"
+  - "src/scripts/cube-scenes.ts"
+  - "src/scripts/persona.ts"
+  - "src/scripts/persona-models.ts"
   - "src/data/certificates.ts"
-  - "src/data/education.ts"
+  - "src/data/persona.ts"
   - "scripts/render-certificates.py"
   - "public/certificates/**"
   - "src/assets/certificates/**"
 ---
 
-# Sobre mí: educación y certificados
+# Sobre mí: hero, diplomas y personaje
 
-Para agregar un certificado usa `/nuevo-certificado`.
+Rediseño del 2026-12-30, definido con Dereck sobre una maqueta (`desing_reference/prototipos/about-piramide-y-diplomas/`,
+fuera de git). Tres secciones: hero, diplomas y "Mismo jugador, distintos modos". La formación universitaria se quitó de
+aquí a propósito (ya está en Trayectoria); sus textos siguen en `about.education` porque los usan el Gantt y las ramas.
 
-## Certificados (`Certificates.astro` + `certificates.ts`)
+## Hero (escena `pyramid` de `cube-scenes.ts`)
 
-Carrusel vertical tipo "caja de vinilos" (referencia: pin de Pinterest LE:MA, solo los
-primeros 5 s). Dereck ya dijo que quiere reemplazarlo en el rediseño de "Sobre mí"
-(`docs/roadmap.md`); mientras exista:
+- Mismo motor que la portada (`hero-cube.ts`); lo que cambia es la escena. **Invertido**: cubo a la izquierda, foto y
+  texto a la derecha, para diferenciarlo de la portada. En celular va primero el texto.
+- **Cubo espejo** de un solo color (capas de distinto grosor, `extents`): sale entero, se desarma y se ordena.
+- **Plataforma por terrazas** (referencia "The Lambda deep learning blog (8)"): primera fila punteada, segunda de línea
+  sólida continua, de la tercera en adelante punteadas. Cada terraza sigue por debajo de la de arriba y asoma por los
+  huecos. Llega a los dos bordes de la pantalla y detrás del texto baja al 20 %. Dereck rechazó la versión con la
+  plataforma recortada solo hacia un lado y la de un triángulo de cubos sólidos al frente.
 
-- Las tarjetas se inclinan **hacia adelante** (`rotateX` negativo, borde superior hacia el
-  espectador), no hacia atrás: ya se corrigió una vez. Al copiar una referencia 3D, revisar
-  cuadro a cuadro el sentido del trapecio.
-- Escenario de altura fija con ~7 tarjetas; posición por cuadro en JS según la distancia `d`
-  al índice enfocado (continuo, con resorte). "Lugar del medio" fijo (2 arriba, el resto
-  abajo acercándose): al abrir, la tarjeta pasa al medio y se endereza/crece; al cerrar se
-  queda en el medio (pedido de Dereck, no devolverla arriba).
-- Animaciones deliberadamente lentas (easing corregido por tiempo real, `ease()`).
-- El panel solo cambia de contenedor si cambia de host: reinsertarlo reinicia su animación y
-  parpadeaba. Vive en la columna izquierda (escritorio) o bajo el escenario (móvil).
-- Rueda (solo dentro del escenario; en los extremos vuelve a desplazar la página), arrastre,
-  flechas o botones ↑↓; estando abierto, recorrer cambia el certificado abierto.
-- `perspective` debe ir en `.dm-stage__list` (padre directo de las tarjetas) o no hay 3D.
-- Orden: más reciente arriba.
+## Diplomas (`Certificates.astro` + `certificates.ts`)
+
+- Fila vista desde arriba: el de enfrente **cae hacia el espectador** como ficha de dominó y el siguiente toma su lugar
+  (pin 1042724119993667624, revisado cuadro a cuadro). Todos los certificados, en bucle.
+- Se pasan **solo con las flechas o con clic** en uno de atrás. Sin rueda ni arrastre (pedido de Dereck). Clic en el de
+  enfrente lo abre en grande.
+- Los diplomas llevan el protagonismo: los detalles van en una columna angosta de 300px. El tamaño de la tarjeta depende
+  también del alto de la pantalla para que la fila entera quepa bajo el nav.
+- `perspective` debe ir en el padre directo de las tarjetas (`.dm-certs__row`) o no hay 3D.
+
+## Personaje (`PersonaSelect.astro` + `persona.ts` + `persona-models.ts`)
+
+- Selección de personaje de juego de pelea: cada interés le cambia la ropa y los objetos, y al cambiar se desarma en
+  cubitos. Intereses e íconos en `src/data/persona.ts`; nombres y textos en `about.persona.modes`; figura y objetos en
+  `persona-models.ts`. El personaje se basa en la foto de Dereck (pelo a los lados con raya al medio,
+  cuello blanco y suéter negro). Sin lentes, barba ni bigote y con zapatos blancos en todos los modos: así lo pidió él (2026-12-30).
+- **Rendimiento**: de frente, cada parte se pinta una sola vez y se mueve como sprite (`drawSprites`); los cubitos reales
+  solo se dibujan al girarlo o al desarmarse. Dibujarlo todo en cada paso ocupaba el 100 % de un celular lento.
+- Se mueve a ~12 cuadros por segundo a propósito, como un juego retro.
 
 ## Datos y archivos
 
@@ -46,8 +59,3 @@ primeros 5 s). Dereck ya dijo que quiere reemplazarlo en el rediseño de "Sobre 
   aprendí" en `about.certificates.descriptions` de cada diccionario. `verifyUrl` solo con link
   real (Platzi, Udemy, Credly); `related` enlaza preparación ↔ certificación.
 - Los tests de contenido exigen PDF + JPG + descripción en ambos idiomas.
-
-## Educación (`Education.astro`)
-
-Barra de progreso de la carrera; el punto "Hoy" se recalcula en el cliente para no quedar
-congelado entre deploys. Nombre del título técnico provisional (ver roadmap).

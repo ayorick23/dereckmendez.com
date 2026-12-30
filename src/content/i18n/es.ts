@@ -105,7 +105,6 @@ export const es: UICopy = {
       "Hoy me enfoco en el análisis de datos y la inteligencia de negocio, y sumo Machine Learning y buenas prácticas de ingeniería cuando el problema lo requiere. En mi día a día desarrollo con agentes de IA como Claude Code, sin delegar el criterio: reviso y entiendo todo lo que producen.",
     ],
     moreLink: "Más sobre mí",
-    photoCaption: "DATA ANALYTICS · BI · ML",
     stats: [
       {
         icon: "◈",
@@ -128,31 +127,11 @@ export const es: UICopy = {
         label: "Profundizando en ML y MLOps",
       },
     ],
-    full: {
-      behindDataHeading: "Detrás de los datos",
-      behindDataParagraphs: [
-        "Soy Dereck Mendez, un profesional que está construyendo su carrera en la intersección entre datos, software y Machine Learning.",
-        "Mi trayectoria profesional comenzó fuera de los roles tradicionales de datos, donde desarrollé experiencia trabajando con personas, procesos y necesidades de negocio. Esa experiencia ha influido en la forma en que abordo los problemas técnicos actualmente: no veo los datos como un ejercicio técnico aislado, sino como una herramienta para comprender problemas y tomar mejores decisiones.",
-        "A medida que fui profundizando en analítica, comencé a trabajar con SQL, Excel, Power BI y Python, y progresivamente avancé hacia estadística, Data Science y Machine Learning. Ese camino me llevó también a explorar el lado de ingeniería del ML: experimentos reproducibles, versionado de datos, testing, contenedores, seguimiento de modelos y despliegue.",
-        "El desarrollo asistido con agentes de IA es parte de mi día a día. Trabajo con Claude Code para implementar más rápido y para aprender herramientas nuevas sobre la marcha, y le doy contexto estructurado de mis proyectos (convenciones, decisiones, reglas) para que trabaje como un integrante más del equipo. Nunca acepto un resultado sin revisarlo, y cuando no entiendo algo le pido que me lo explique: esa práctica constante me ha ayudado a formar criterio técnico.",
-        "Hoy me enfoco en el análisis de datos y la inteligencia de negocio: entender qué está pasando con SQL y Python, y comunicarlo con claridad en dashboards que la gente realmente use. El Machine Learning, el MLOps y la ingeniería de datos son mis diferenciales: los sumo cuando el problema lo pide, para que un análisis no se quede en un notebook y pueda mantenerse, evaluarse y generar confianza en un entorno real.",
-        "No considero que aprender sea algo que se completa una sola vez. Prefiero aprender construyendo proyectos, probando ideas, entendiendo los errores y mejorando el sistema en cada iteración.",
-        "Mi objetivo es crecer como analista de datos en equipos donde el análisis se convierta en decisiones, aportando también Machine Learning e ingeniería cuando agreguen valor.",
-      ],
-      beyondHeading: "Más allá de la tecnología",
-      beyondParagraphs: [
-        "También creo que un portfolio profesional debe mostrar a la persona detrás del código.",
-        "Fuera de la tecnología, disfruto de actividades que me alejan de una pantalla: explorar montañas, pasar tiempo al aire libre y jugar videojuegos. Intereses diferentes, pero un mismo principio: curiosidad, exploración y ganas de seguir aprendiendo.",
-      ],
-    },
+    cubeLabel: "Cubo espejo interactivo: arrástralo para girarlo, o mézclalo y ordénalo con los botones de abajo.",
     education: {
-      kicker: "EDUCACIÓN",
-      headingLead: "Formación",
-      headingAccent: "universitaria.",
       institution: "Universidad Evangélica de El Salvador",
       degree: "Ingeniería en Desarrollo de Software y Ciencia de Datos",
       status: "En curso",
-      today: "Hoy",
       milestones: {
         start: {
           title: "Inicio de la carrera",
@@ -174,10 +153,9 @@ export const es: UICopy = {
       headingAccent: "continuo.",
       intro:
         "Cursos, especializaciones y certificaciones que han acompañado mi camino hacia los datos y el Machine Learning.",
-      hint: "Desplázate sobre la pila para recorrerla; haz clic en uno para verlo completo.",
-      total: "certificados",
       previous: "Certificado anterior",
       next: "Certificado siguiente",
+      enlarge: "Ver en grande",
       stackLabel: "Pila de certificados",
       categories: {
         certification: "Certificación",
@@ -225,6 +203,35 @@ export const es: UICopy = {
         "academia-europea-bases-de-datos":
           "Curso de preparación de 36 horas para la certificación IT Specialist – Databases.",
         "a2-sql": "Consultas, joins, agregaciones y subconsultas en SQL.",
+      },
+    },
+    persona: {
+      kicker: "MÁS ALLÁ DE LA TECNOLOGÍA",
+      headingLead: "Mismo jugador,",
+      headingAccent: "distintos\u00a0modos.",
+      intro: "Intereses diferentes, pero un mismo principio: curiosidad, exploración y ganas de seguir aprendiendo.",
+      choose: "Elige un interés",
+      modes: {
+        fighting: {
+          name: "Juegos de pelea",
+          text: "Los retro, en pixel art: me gustan por su estética y por sus soundtracks.",
+        },
+        rubik: {
+          name: "Cubos Rubik",
+          text: "Mi colección vive en el escritorio de la oficina. Mis compañeros ya me identifican por ella.",
+        },
+        bricks: {
+          name: "LEGO y rompecabezas",
+          text: "Me gusta armar cosas pieza por pieza hasta que todo encaja.",
+        },
+        notes: {
+          name: "Notas conectadas",
+          text: "Uso Obsidian por su grafo: puntos, líneas y ramas que muestran cómo se conecta lo que aprendo.",
+        },
+        mountains: {
+          name: "Montañas",
+          text: "Explorar montañas y pasar tiempo al aire libre, lejos de una pantalla.",
+        },
       },
     },
   },

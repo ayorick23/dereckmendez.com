@@ -1,10 +1,11 @@
 ---
-import Arrow from "../Arrow.astro";
 import { Image } from "astro:assets";
-import profilePhoto from "../../assets/images/dereck-mendez.png";
+import profilePhoto from "../../assets/images/dereck-mendez-cutout.png";
+import Arrow from "../Arrow.astro";
 import Button from "../Button.astro";
-import Education from "../Education.astro";
 import Certificates from "../Certificates.astro";
+import HeroCube from "../HeroCube.astro";
+import PersonaSelect from "../PersonaSelect.astro";
 import { getUI, localizePath, resolveLocale } from "../../lib/i18n";
 import { getCvHref } from "../../lib/cv";
 
@@ -14,46 +15,37 @@ const homeHref = localizePath("/", locale);
 const cvHref = getCvHref(locale);
 ---
 
-<section class="mx-auto max-w-[1100px] px-8 pt-[150px] pb-[80px]">
-  <a
-    href={homeHref}
-    class="mb-[38px] inline-flex items-center gap-2 font-mono text-[12px] text-ink-3 transition-colors duration-200 ease-out hover:text-ink"
-  >
-    <Arrow dir="left" /> {ui.common.backToHome}
-  </a>
-  <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-start gap-12">
-    <div
-      class="shadow-elevated rounded-[22px] border border-line bg-[image:var(--gradient-card)] p-[14px]"
-      style="box-shadow: var(--shadow-elevated);"
-    >
-      <div class="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-surface">
-        <Image
-          src={profilePhoto}
-          alt="Dereck Mendez"
-          width={640}
-          height={800}
-          class="h-full w-full object-cover"
-          style="filter: var(--photo-filter); object-position: 50% 22%"
-        />
-        <div
-          class="pointer-events-none absolute inset-0"
-          style="background: linear-gradient(190deg, transparent 40%, rgba(5,6,9,0.55)); mix-blend-mode: multiply"
-        ></div>
+<section class="relative overflow-hidden">
+  <div class="mx-auto grid min-h-screen max-w-[1240px] grid-cols-1 items-center gap-8 px-8 pt-[120px] pb-[50px] lg:grid-cols-[1.12fr_1fr] lg:pt-[110px]">
+    <div data-cube-copy class="relative z-10 max-w-[520px] lg:order-last lg:justify-self-end">
+      <a
+        href={homeHref}
+        class="mb-6 inline-flex items-center gap-2 font-mono text-[12px] text-ink-3 transition-colors duration-200 ease-out hover:text-ink"
+      >
+        <Arrow dir="left" /> {ui.common.backToHome}
+      </a>
+      <Image
+        src={profilePhoto}
+        alt="Dereck Mendez"
+        width={184}
+        height={184}
+        loading="eager"
+        class="mb-6 h-[92px] w-[92px] rounded-full border border-line-2 bg-surface object-cover"
+        style="filter: var(--photo-filter)"
+      />
+      <div class="mb-5 flex items-center gap-[10px]">
+        <span class="h-[5px] w-[5px] rounded-full bg-accent" style="box-shadow: 0 0 12px var(--accent)"></span>
+        <span class="font-mono text-[11px] tracking-[0.1em] text-ink-2">{ui.about.kicker}</span>
       </div>
-      <div class="flex items-center justify-between px-[6px] pt-[14px] pb-1">
-        <span class="font-mono text-[11px] tracking-[0.06em] text-ink-3">DERECK MENDEZ</span>
-        <span class="font-mono text-[11px] text-accent">{ui.about.photoCaption}</span>
-      </div>
-    </div>
-    <div>
-      <div class="mb-[18px] font-mono text-[10.5px] tracking-[0.1em] text-ink-2 uppercase">{ui.about.kicker}</div>
-      <h1 class="mb-[26px] font-display text-[clamp(1.9rem,4vw,2.9rem)] leading-[1.1] font-light tracking-[-0.03em]">
+      <h1 class="mb-6 animate-[fade-up_0.6s_ease_0.15s_both] text-[clamp(2.4rem,5.2vw,4.1rem)] leading-[1.06] font-light tracking-[-0.03em]">
         {ui.about.headingLead} <span class="font-semibold">{ui.about.headingAccent}</span>
       </h1>
-      {ui.about.full.behindDataParagraphs.map((p) => (
-        <p class="mb-4 font-display text-[15.5px] leading-[1.72] text-ink-2">{p}</p>
-      ))}
-      <div class="mt-8 flex flex-wrap gap-[10px]">
+      <div class="animate-[fade-up_0.6s_ease_0.3s_both]">
+        {ui.about.previewParagraphs.map((p) => (
+          <p class="mb-[14px] text-[16px] leading-[1.66] text-ink-2">{p}</p>
+        ))}
+      </div>
+      <div class="mt-[30px] flex flex-wrap gap-3 animate-[fade-up_0.6s_ease_0.45s_both]">
         {cvHref && (
           <Button href={cvHref} variant="primary">
             {ui.nav.cv}
@@ -64,17 +56,15 @@ const cvHref = getCvHref(locale);
         </Button>
       </div>
     </div>
-  </div>
 
-  <Education />
-  <Certificates />
-
-  <div class="mt-[110px] max-w-[720px] border-t border-line pt-[46px]">
-    <h2 class="mb-5 font-display text-[clamp(1.4rem,2.6vw,1.9rem)] leading-[1.2] font-light tracking-[-0.02em]">
-      {ui.about.full.beyondHeading}
-    </h2>
-    {ui.about.full.beyondParagraphs.map((p) => (
-      <p class="mb-4 font-display text-[15px] leading-[1.72] text-ink-2">{p}</p>
-    ))}
+    <HeroCube ui={ui} scene="pyramid" label={ui.about.cubeLabel} class="h-[470px] self-center lg:h-[min(78vh,680px)]" />
   </div>
 </section>
+
+<Certificates />
+<PersonaSelect />
+
+<script>
+  import { initHeroCube } from "../../scripts/hero-cube";
+  document.addEventListener("astro:page-load", initHeroCube);
+</script>
