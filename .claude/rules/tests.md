@@ -28,5 +28,7 @@ paths:
   `/es/`), tema claro sobreviviendo a las View Transitions y menú móvil. Corre contra
   `astro preview` en el puerto 4329: hay que hacer `npm run build` antes. Si choca con otro
   preview abierto: `npx astro preview stop`.
+- Los e2e bloquean Fontshare (`tests/e2e/fixtures.ts`): a veces no responde y agotaba los 30 s de espera. Por eso
+  importan `test` de `./fixtures`, nunca de `@playwright/test`.
 - Archivos de test nuevos: escribirlos con la herramienta Write, no con heredocs de bash
   (los heredocs con muchas comillas fallaron).
