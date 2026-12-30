@@ -84,7 +84,7 @@ muertos.
   plugins de Sätteri usan una API propia (no la de remark/rehype): un plugin del ecosistema
   unified no se enchufa directo.
 - Un libro no tiene página propia (2026-12-28): se abre sobre su estante y de ahí se pasa a la primera lección.
-- Las ventanas de código son oscuras en ambos temas del sitio, con un tema de colores propio
+- Las ventanas de código siguen el tema del sitio (2026-12-30; antes eran oscuras en ambos), con dos temas de colores propios
   (`src/lib/library/code-theme.ts`) inspirado en el editor de Dereck. El tema original de VS Code (Bearded
   Theme) es GPLv3 y por eso no se copia. Al cambiar ese estilo hay que correr `npx astro build --force` (o
   `npx astro dev --force`): Astro guarda en caché las notas ya convertidas.

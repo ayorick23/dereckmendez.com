@@ -16,7 +16,11 @@ function navBottom() {
   return header ? header.getBoundingClientRect().bottom : 0;
 }
 
-/** Scroll position that centers the section's content below the fixed nav, or pins its top under the nav when it doesn't fit. */
+/**
+ * Scroll position that centers the section's content below the fixed nav, or pins its top under the nav when it
+ * doesn't fit. A heading is only where its section starts, so it is always pinned: centered, half the screen would
+ * still show the section before it.
+ */
 export function framedScrollY(target: HTMLElement) {
   const style = getComputedStyle(target);
   const padTop = parseFloat(style.paddingTop) || 0;
@@ -28,7 +32,9 @@ export function framedScrollY(target: HTMLElement) {
   const areaHeight = window.innerHeight - areaTop - EDGE_GAP;
 
   const y =
-    contentHeight <= areaHeight ? contentTop - areaTop - (areaHeight - contentHeight) / 2 : contentTop - areaTop;
+    contentHeight <= areaHeight && !/^H[1-6]$/.test(target.tagName)
+      ? contentTop - areaTop - (areaHeight - contentHeight) / 2
+      : contentTop - areaTop;
 
   const max = document.documentElement.scrollHeight - window.innerHeight;
   return Math.max(0, Math.min(max, Math.round(y)));

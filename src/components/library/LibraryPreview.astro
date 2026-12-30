@@ -42,20 +42,24 @@ const picks = homeShelf.flatMap((slug) => books.find((b) => b.slug === slug) ?? 
         {t.home.cta} <Arrow class="opacity-50" />
       </Button>
     </div>
-    <a data-reveal href={href} class="lib-preview" tabindex="-1" aria-hidden="true">
-      <span class="lib-books">
+    <div class="lib-preview">
+      <div class="lib-books" data-lib-preview data-single-row>
         {picks.map((book, i) => (
-          <ShelfBook book={book} locale={locale} decorative turned={i === 1} />
+          <ShelfBook book={book} locale={locale} preview turned={i === 1} />
         ))}
-      </span>
-    </a>
+      </div>
+    </div>
   </div>
 </section>
+
+<script>
+  import { initLibraryPreview } from "../../scripts/library-books";
+  document.addEventListener("astro:page-load", initLibraryPreview);
+</script>
 
 <style>
   /* A single plank: what doesn't fit in one row is left out instead of wrapping. */
   .lib-preview {
-    display: block;
     min-width: 0;
   }
   .lib-preview .lib-books {

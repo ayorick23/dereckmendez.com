@@ -85,7 +85,7 @@ const bookMinutes = lessons.reduce((sum, l) => sum + l.minutes, 0);
   <div class="lib-lesson__backdrop" data-lib-drawer-close aria-hidden="true"></div>
 
   <div class="lib-lesson__main">
-    <nav class="lib-lesson__crumbs" aria-label={t.lesson.breadcrumb}>
+    <nav data-reveal class="lib-lesson__crumbs" aria-label={t.lesson.breadcrumb}>
       <ol>
         <li>
           <a href={localizePath("/library/", locale)}>{t.kicker}</a>
@@ -96,7 +96,7 @@ const bookMinutes = lessons.reduce((sum, l) => sum + l.minutes, 0);
         <li aria-current="page">{lesson.title}</li>
       </ol>
     </nav>
-    <header class="lib-lesson__header">
+    <header data-reveal class="lib-lesson__header">
       <span class="lib-open__collection">
         <span class="h-1 w-1 rounded-full bg-accent"></span>
         {fill(t.lesson.lessonOf, { n: index + 1, total: lessons.length })} · {readingTime(lesson.minutes, locale)}
@@ -106,7 +106,7 @@ const bookMinutes = lessons.reduce((sum, l) => sum + l.minutes, 0);
     </header>
 
     {outline.length > 1 && (
-      <details class="lib-lesson__outline-inline">
+      <details data-reveal class="lib-lesson__outline-inline">
         <summary>{t.lesson.outline}</summary>
         <ol>
           {outline.map((h) => (
@@ -118,11 +118,11 @@ const bookMinutes = lessons.reduce((sum, l) => sum + l.minutes, 0);
       </details>
     )}
 
-    <article class="lib-prose" lang="es" data-lib-article>
+    <article data-reveal-children class="lib-prose" lang="es" data-lib-article>
       <Content />
     </article>
 
-    <nav class="lib-lesson__pager" aria-label={`${t.lesson.previous} / ${t.lesson.next}`}>
+    <nav data-reveal class="lib-lesson__pager" aria-label={`${t.lesson.previous} / ${t.lesson.next}`}>
       {previous ? (
         <a href={previous.href} class="group" rel="prev">
           <span class="lib-lesson__pager-label">

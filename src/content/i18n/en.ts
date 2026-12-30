@@ -194,6 +194,9 @@ export const en: UICopy = {
       preparedFor: "Preparation for",
       preparedBy: "Prepared with",
       descriptions: {
+        "platzi-data-warehousing-olap": "Data warehouses and OLAP modeling for analysis.",
+        "platzi-postgresql": "Relational databases with PostgreSQL.",
+        "platzi-postgresql-ciencia-datos": "PostgreSQL applied to data science work.",
         "platzi-fundamentos-ingenieria-datos": "Data pipelines, ETL/ELT processes and storage architectures.",
         "platzi-docker-fundamentos": "Containers, images, volumes and networking in Docker.",
         "platzi-python-ciencia-datos": "NumPy and Pandas to clean, transform and explore data.",
@@ -254,14 +257,26 @@ export const en: UICopy = {
     },
     timeline: [
       {
-        period: "JUN 2026 - PRESENT",
+        period: "DEC 2026 - PRESENT",
+        start: "2026-12",
+        role: "Data Scientist",
+        org: "ACF Technologies LATAM",
+        summary:
+          "I lead data science solutions for banking and telecom clients: demand, service time and staff allocation models, from the business problem to production and monitoring.",
+        description:
+          "I lead the development of data science solutions for banking and telecom clients, from understanding the business problem to production and monitoring. I design and build predictive models of demand and service times that support operational planning, and staff allocation models that schedule agents based on projected demand and each client's operating rules. I manage the full model lifecycle with MLOps practices (experimentation, optimization, deployment, retraining and drift detection) and drive the build of the team's data warehouse with a medallion architecture, dbt and pipeline orchestration, to standardize how data is prepared and consumed. I translate business requirements into technical solutions that fit into real processes.",
+        tags: [],
+      },
+      {
+        period: "JUN 2026 - DEC 2026",
         start: "2026-06",
+        end: "2026-12",
         role: "Engineering Consultant",
         org: "ACF Technologies LATAM",
         summary:
-          "Working at the intersection of analytics, software and data-driven solutions, connecting real business problems with technical solutions while specializing in Machine Learning and MLOps.",
+          "Worked at the intersection of analytics, software and data-driven solutions, connecting real business problems with technical solutions while specializing in Machine Learning and MLOps.",
         description:
-          "Currently working at the intersection of analytics, software and data-driven solutions, while continuing to develop my expertise in Machine Learning and MLOps. My current role lets me understand real business problems and connect them with technical solutions, while further expanding my experience in data workflows, analytics and engineering.",
+          "Worked at the intersection of analytics, software and data-driven solutions, while continuing to develop my expertise in Machine Learning and MLOps. That role let me understand real business problems and connect them with technical solutions, while further expanding my experience in data workflows, analytics and engineering.",
         tags: [],
       },
       {

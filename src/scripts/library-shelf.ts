@@ -3,6 +3,8 @@
  * cover on the shelf; the second flies it to the middle of the screen, its cover swings open and the panel slides
  * in (The Reading Hour reference). Closing plays it backwards.
  */
+import { initShelf } from "./library-books";
+
 const TURN_MS = 700;
 const FLIGHT_MS = 650;
 const LID_MS = 900;
@@ -16,54 +18,66 @@ export function initLibraryShelf() {
   const root = found;
   root.dataset.initialized = "true";
 
-  const shelves = Array.from(root.querySelectorAll<HTMLElement>("[data-lib-shelf]"));
-  const books = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-lib-book]"));
+  const row = root.querySelector<HTMLElement>("[data-lib-shelf]")!;
+  const books = Array.from(row.querySelectorAll<HTMLAnchorElement>("[data-lib-book]"));
+  const shelf = initShelf(row);
   const dialog = root.querySelector<HTMLDialogElement>("[data-lib-dialog]")!;
   const dialogBody = root.querySelector<HTMLElement>("[data-lib-dialog-body]")!;
 
-  // Collection filters ------------------------------------------------------------------------------------------
+  // Collection filters: the pills and the collection cards are two ways into the same filter --------------------
   const filters = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-lib-filter]"));
+  const pills = root.querySelector<HTMLElement>("[data-lib-pills]")!;
+  const indicator = root.querySelector<HTMLElement>("[data-lib-indicator]")!;
+  const title = root.querySelector<HTMLElement>("[data-lib-title]")!;
+  const count = root.querySelector<HTMLElement>("[data-lib-count]")!;
+  const description = root.querySelector<HTMLElement>("[data-lib-description]")!;
+  const activePill = () => pills.querySelector<HTMLButtonElement>('[aria-pressed="true"]')!;
+
+  const moveIndicator = (animate: boolean) => {
+    const pill = activePill();
+    if (!animate) indicator.style.transition = "none";
+    indicator.style.width = `${pill.offsetWidth}px`;
+    indicator.style.height = `${pill.offsetHeight}px`;
+    indicator.style.transform = `translate(${pill.offsetLeft}px, ${pill.offsetTop}px)`;
+    if (!animate) {
+      void indicator.offsetWidth;
+      indicator.style.transition = "";
+    }
+  };
+
   const applyFilter = (id: string) => {
     filters.forEach((f) => f.setAttribute("aria-pressed", String(f.dataset.libFilter === id)));
-    shelves.forEach((s) => (s.hidden = id !== "all" && s.dataset.libShelf !== id));
-    turnBack();
+    const pill = activePill();
+    title.textContent = pill.dataset.libName!;
+    count.textContent = pill.dataset.libTotal!;
+    description.textContent = pill.dataset.libText ?? "";
+    description.hidden = !pill.dataset.libText;
+    moveIndicator(true);
+    pills.scrollTo({
+      left: pill.offsetLeft - (pills.clientWidth - pill.offsetWidth) / 2,
+      behavior: reducedMotion() ? "auto" : "smooth",
+    });
+    shelf.turnBack();
+    books.forEach((b) => (b.hidden = id !== "all" && b.dataset.libCollection !== id));
+    shelf.enter();
+    // From a collection card the shelf can be below the fold: bring it up so the books are seen coming in.
+    if (row.getBoundingClientRect().top > window.innerHeight * 0.6) {
+      title.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+    }
   };
   filters.forEach((f) =>
     f.addEventListener("click", () => {
       const id = f.dataset.libFilter!;
-      applyFilter(f.getAttribute("aria-pressed") === "true" && id !== "all" ? "all" : id);
+      const active = f.getAttribute("aria-pressed") === "true";
+      if (active && pills.contains(f)) return;
+      applyFilter(active ? "all" : id);
     }),
   );
-
-  // Turn a book to its cover ------------------------------------------------------------------------------------
-  let turned: HTMLElement | undefined;
-
-  function turnBack() {
-    turned?.classList.remove("is-turned");
-    turned = undefined;
-  }
-
-  function turn(book: HTMLElement) {
-    turnBack();
-    const row = book.parentElement!;
-    const cover = book.querySelector<HTMLElement>(".lib-book__body")!.offsetWidth;
-    // Spines, not the books' own boxes: one that is still turning back is wider than its place on the shelf.
-    const spineOf = (b: Element) => b.querySelector<HTMLElement>(".lib-book__spine")!.offsetWidth;
-    const { columnGap, paddingLeft, paddingRight } = getComputedStyle(row);
-    const inner = row.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
-    // On a narrow screen a shelf wraps: only the books standing on the same line compete for room.
-    const line = Array.from(row.children).filter((b) => (b as HTMLElement).offsetTop === book.offsetTop);
-    const spines = line.map(spineOf);
-    const used = spines.reduce((sum, w) => sum + w, 0) + parseFloat(columnGap) * (spines.length - 1);
-    const fits = used - spineOf(book) + cover <= inner;
-    // With no room to widen, the cover shows over its neighbours, nudged so it never leaves the shelf.
-    const left = book.offsetLeft - row.offsetLeft + (book.offsetWidth - cover) / 2;
-    const shift = fits ? 0 : Math.min(Math.max(left, 0), row.clientWidth - cover) - left;
-    book.dataset.fit = fits ? "widen" : "over";
-    book.style.setProperty("--shift", `${shift}px`);
-    book.classList.add("is-turned");
-    turned = book;
-  }
+  moveIndicator(false);
+  // Manrope loads after first paint and changes the pill widths.
+  document.fonts?.ready.then(() => moveIndicator(false));
+  new ResizeObserver(() => moveIndicator(false)).observe(pills);
+  shelf.enter();
 
   // Open book ---------------------------------------------------------------------------------------------------
   let current: { book: HTMLElement; open: HTMLElement; volume: HTMLElement } | undefined;
@@ -167,8 +181,8 @@ export function initLibraryShelf() {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
       event.preventDefault();
       if (busy) return;
-      const first = turned !== book;
-      if (first) turn(book);
+      const first = shelf.turned() !== book;
+      if (first) shelf.turn(book);
       // From the keyboard (or a screen reader) turning says nothing by itself, so it goes on to open the book.
       const fromKeyboard = event.detail === 0;
       if (first && !fromKeyboard) return;
@@ -178,9 +192,9 @@ export function initLibraryShelf() {
   );
   root.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
-    if (!dialog.open && !target.closest("[data-lib-book]") && !dialog.contains(target)) turnBack();
+    if (!dialog.open && !target.closest("[data-lib-book]") && !dialog.contains(target)) shelf.turnBack();
   });
   root.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !dialog.open) turnBack();
+    if (event.key === "Escape" && !dialog.open) shelf.turnBack();
   });
 }

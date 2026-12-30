@@ -6,37 +6,32 @@ import type { Locale } from "../../lib/i18n";
 
 /**
  * A book standing on the shelf: a real 3D box (cover, spine, page edge) turned to show its spine. It rises a
- * little under the pointer; the first click turns it to its cover and the second opens it (library-shelf.ts).
+ * little under the pointer; the first click turns it to its cover and the second opens it (library-books.ts).
  * The spine's thickness follows the number of lessons (in px for a 238px-tall book; it scales with the shelf).
  */
 interface Props {
   book: ShelfBook;
   locale: Locale;
-  /** Only a drawing (the home preview): not a link, no behavior of its own. */
-  decorative?: boolean;
+  /** On the home page: links to the book's place in the library instead of being it. */
+  preview?: boolean;
   /** Stands facing front from the start. */
   turned?: boolean;
 }
 
-const { book, locale, decorative = false, turned = false } = Astro.props;
+const { book, locale, preview = false, turned = false } = Astro.props;
 const thickness = Math.round(Math.min(62, Math.max(34, 22 + book.lessons * 1.05)));
-const Tag = decorative ? "span" : "a";
-const linkAttrs = decorative
-  ? {}
+const attrs = preview
+  ? { href: book.shelfHref }
   : {
       id: book.slug,
       href: book.firstLessonHref,
       "data-lib-book": book.slug,
+      "data-lib-collection": book.collection,
     };
 ---
 
-<Tag
-  {...linkAttrs}
-  class:list={["lib-book", { "is-turned": turned }]}
-  data-fit={turned ? "widen" : undefined}
-  style={`--tint:${book.tint};--thick:${thickness}`}
->
-  {!decorative && <span class="sr-only">{`${book.title}, ${lessonCount(book.lessons, locale)}`}</span>}
+<a {...attrs} class:list={["lib-book", { "is-turned": turned }]} style={`--tint:${book.tint};--thick:${thickness}`}>
+  <span class="sr-only">{`${book.title}, ${lessonCount(book.lessons, locale)}`}</span>
   <span class="lib-book__body">
     <BookCover book={book} locale={locale} class="lib-book__face lib-book__front" />
     <span class="lib-book__face lib-book__spine" aria-hidden="true">
@@ -47,4 +42,4 @@ const linkAttrs = decorative
     <span class="lib-book__face lib-book__pages" aria-hidden="true"></span>
     <span class="lib-book__face lib-book__back" aria-hidden="true"></span>
   </span>
-</Tag>
+</a>

@@ -1,0 +1,17 @@
+/* Real monospace for code: the lessons and the inline code of the case studies. (`--font-mono` is Satoshi, see
+   global.css.) */
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-400-italic.css";
+@import "@fontsource/jetbrains-mono/latin-700.css";
+
+/* The web font has no box-drawing characters or arrows. On Windows they come from Consolas, which is narrower:
+   scaled to the same advance width, folder trees keep their columns. */
+@font-face {
+  font-family: "Code Symbols";
+  src: local("Consolas");
+  size-adjust: 109.1%;
+}
+
+:root {
+  --font-code: "JetBrains Mono", "Code Symbols", ui-monospace, Menlo, monospace;
+}

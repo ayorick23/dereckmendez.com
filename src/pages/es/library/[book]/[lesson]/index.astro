@@ -16,6 +16,6 @@ const { pageTitle, description } = Astro.props;
 const { book, lesson } = Astro.params;
 ---
 
-<BaseLayout pageTitle={pageTitle} description={description}>
+<BaseLayout pageTitle={pageTitle} description={description} canonicalPath={`/es/library/${book}/${lesson}/`}>
   <LessonView book={book} lesson={lesson} />
 </BaseLayout>

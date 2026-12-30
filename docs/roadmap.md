@@ -140,21 +140,20 @@ Notas del vault de Obsidian publicadas en `/library`
         solo 3 rotos de verdad en las notas (2 secciones renombradas en Polars y Machine
         Learning, y el link de SimPy a `Python/Streamlit/01 - Introducción y Arquitectura`, que
         se llama "Modelo de Ejecución").
-  - [ ] Portada `/library` (rehecha el 2026-12-28 a pedido de Dereck, en revisión): un estante por
-        colección hacia abajo, todos los libros a la vista. Al pasar el cursor el libro se levanta; el
-        primer clic lo gira a la tapa y el segundo lo abre. La página del libro lista todas las lecciones
-        que caben e "y N más" con el número real; "Empezar a leer" va directo a la primera lección. Se
-        quitó la página intermedia `/library/{libro}/` (copia en
-        `desing_reference/prototipos/biblioteca-pagina-de-libro/`).
+  - [ ] Portada `/library` (rehecha el 2026-12-30 a pedido de Dereck, en revisión): todos los libros juntos en
+        orden alfabético y un filtro de píldoras por colección (las tarjetas de colección hacen el mismo
+        filtro). Los libros entran de derecha a izquierda al cargar y en cada filtro. El primer clic gira el
+        libro a la tapa y corre a los de su derecha: cada fila reserva el espacio de una tapa, así ninguno queda
+        tapado ni cambia de fila en celular. El segundo clic lo abre; "Empezar a leer" va a la primera lección.
   - [ ] Página de lección `/library/{libro}/{lección}/` (2026-12-10, en revisión, referencia
         Obsidian): lista de lecciones con resumen y filtro (panel lateral en celular), nota al
         centro con anterior/siguiente e índice "En esta lección" que sigue la lectura. Código con
-        Expressive Code (2026-12-28: todos los bloques en la misma ventana, con botones de color, lenguaje a la
+        Expressive Code (todos los bloques en la misma ventana, clara u oscura según el tema del sitio desde el 2026-12-30, con botones de color, lenguaje a la
         derecha, números de línea salvo en terminal y texto, JetBrains Mono y colores del editor de Dereck), tablas, avisos `> [!TIPO]`, `==resaltado==` e imágenes optimizadas.
         Los links entre lecciones son relativos: el mismo HTML sirve en inglés y en español.
         Build: 1.093 páginas en ~15 s, `npm run links` limpio.
-  - [ ] Falta para cerrar la fase: canonical de la copia inglesa hacia `/es/` y sacarla del
-        sitemap (ADR 0016), lecciones en la lista de páginas del CI y en los e2e.
+  - [x] Canonical de la copia inglesa hacia `/es/` y fuera del sitemap; lecciones en la lista de páginas del
+        CI y en los e2e, incluida accesibilidad (2026-12-30).
   - [ ] Descripciones de los libros: **borradores** escritos a partir de los títulos de las
         lecciones (`library.books` en `src/content/i18n/`); Dereck las revisa.
   - [ ] El reporte de links del build solo lista las notas que ese build volvió a renderizar
@@ -185,6 +184,9 @@ Notas del vault de Obsidian publicadas en `/library`
 
 ## Contenido
 
+- [ ] Actualizar los PDF del CV con el puesto de Científico de Datos en ACF Technologies (desde dic 2026). El titular
+      del sitio sigue siendo "analista de datos" por ahora (Dereck, 2026-12-30).
+- [ ] Cursos de Platzi de PostgreSQL (2) y Data Warehousing: descripciones en borrador (salen del título).
 - [ ] **OdontoTrack:** capturas que quedaron fuera (originales en
       `desing_reference/odontotrack-capturas-originales/`): el directorio de pacientes muestra un DUI y
       un teléfono que no tienen formato de prueba (fila "Henry Méndez") y el registro de cuenta usa

@@ -25,7 +25,8 @@ paths:
   (Dereck la quiere conservar). Etiquetas, fechas y números en **Satoshi** vía la clase
   `font-mono` (el nombre se conservó por ~80 usos; ya no es monoespaciada), peso regular, punto
   de color, tracking reducido. Satoshi se carga desde Fontshare
-  ([ADR 0010](../../docs/decisions/0010-satoshi-desde-fontshare.md)).
+  ([ADR 0010](../../docs/decisions/0010-satoshi-desde-fontshare.md)). El código sí es monoespaciado: JetBrains Mono
+  vía `--font-code` (`src/styles/code-font.css`), en las lecciones y en el `code` de los casos de estudio.
 - Acento Carmesí (`#ef4d56` oscuro / `#d42a35` claro), `--accent-2` coral. `BaseLayout` lleva
   `<meta name="darkreader-lock">`: Dereck usa Dark Reader y repintaba los colores.
 - Contraste: todo texto debe cumplir WCAG AA (4,5:1; lo verifica axe en los e2e). `--ink-3` se
@@ -52,7 +53,7 @@ primero (hubo un bug real con un `:has()` mal escrito).
 - No reintroducir ([ADR 0011](../../docs/decisions/0011-sin-scroll-suave-global-ni-transicion-en-main.md)):
   `scroll-behavior: smooth` global en `html`, ni `transition:animate` en `<main>`.
 - Scroll de anclas en `anchor-scroll.ts`: centra el contenido de la sección bajo el nav, o pega
-  su inicio bajo el nav si no cabe; escucha en fase de captura para adelantarse al router.
+  su inicio bajo el nav si no cabe o si el destino es un título (h1–h6); escucha en fase de captura para adelantarse al router.
 
 ## Nav y flechas
 

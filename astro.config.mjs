@@ -13,7 +13,7 @@ import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import { satteri } from "@astrojs/markdown-satteri";
 import { getLibrary } from "./src/lib/library";
 import { formatIssues } from "./src/lib/library/links";
-import { codeTheme } from "./src/lib/library/code-theme";
+import { codeThemes } from "./src/lib/library/code-theme";
 import { codeWindow } from "./src/lib/library/code-window";
 import { renderMermaid } from "./src/lib/library/diagrams";
 import { libraryPlugin } from "./src/lib/library/satteri-plugin";
@@ -59,24 +59,29 @@ export default defineConfig({
       hooks: { "astro:build:done": ({ logger }) => logger.info(formatIssues(library.links.issues)) },
     },
     expressiveCode({
-      // One theme on purpose: the code window is dark on both site themes, like Dereck's editor.
-      themes: [new ExpressiveCodeTheme(codeTheme)],
+      themes: codeThemes.map((theme) => new ExpressiveCodeTheme(theme)),
+      // Dark is the site's default and never sets data-theme.
+      themeCssSelector: (theme) => (theme.type === "light" ? ':root[data-theme="light"]' : ":root"),
       useDarkModeMediaQuery: false,
       plugins: [codeWindow(), pluginLineNumbers()],
       styleOverrides: {
         borderRadius: "12px",
-        borderColor: "#2a2a31",
+        borderColor: ({ theme }) => (theme.type === "light" ? "#dfe2ea" : "#2a2a31"),
         codeFontFamily: "var(--font-code)",
         codeFontSize: "13.5px",
         codeLineHeight: "1.65",
-        lineNumbers: { foreground: "#80808d" },
+        lineNumbers: { foreground: ({ theme }) => theme.colors["editorLineNumber.foreground"] },
         frames: {
-          frameBoxShadowCssValue: "0 18px 40px -22px rgba(0, 0, 0, 0.6)",
+          frameBoxShadowCssValue: ({ theme }) =>
+            theme.type === "light"
+              ? "0 18px 40px -26px rgba(20, 28, 50, 0.28)"
+              : "0 18px 40px -22px rgba(0, 0, 0, 0.6)",
           terminalTitlebarDotsOpacity: "1",
         },
       },
     }),
-    sitemap(),
+    // The English copy of a lesson is the same Spanish note: only the /es/ one is offered to search engines (ADR 0016).
+    sitemap({ filter: (page) => !/^\/library\/[^/]+\/[^/]+\/$/.test(new URL(page).pathname) }),
     icon({
       iconDir: "src/assets/icons",
       // SVGO's default cleanupIds shortens every gradient id to "a", "b"... in

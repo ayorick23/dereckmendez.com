@@ -56,8 +56,13 @@ jobs:
       - name: Verify key pages were generated
         run: |
           for page in index.html 404.html es/index.html about/index.html es/about/index.html \
-                      experience/index.html projects/index.html es/projects/index.html sitemap-index.xml; do
+                      experience/index.html projects/index.html es/projects/index.html \
+                      library/index.html es/library/index.html sitemap-index.xml; do
             test -f "dist/$page" || { echo "::error::Missing dist/$page"; exit 1; }
+          done
+          # Lesson names come from the notes, so any lesson of a book will do.
+          for book in library/pandas es/library/pandas; do
+            compgen -G "dist/$book/*/index.html" > /dev/null || { echo "::error::No lessons in dist/$book"; exit 1; }
           done
 
       - name: Internal links
