@@ -26,6 +26,33 @@ const fepadeSeries = { es: "Especialización en Programación con Python", en: "
 // Newest first: the top of the stack is the most recent certificate.
 export const certificates: Certificate[] = [
   {
+    id: "platzi-data-warehousing-olap",
+    title: { es: "Data Warehousing y Modelado OLAP", en: "Data Warehousing and OLAP Modeling" },
+    issuer: "Platzi",
+    category: "course",
+    issued: "2026-12",
+    hours: 12,
+    verifyUrl: "https://platzi.com/p/mayorickhenry/curso/7034-course/diploma/detalle/",
+  },
+  {
+    id: "platzi-postgresql",
+    title: { es: "Curso de PostgreSQL", en: "PostgreSQL Course" },
+    issuer: "Platzi",
+    category: "course",
+    issued: "2026-12",
+    hours: 14,
+    verifyUrl: "https://platzi.com/p/mayorickhenry/curso/12074-course/diploma/detalle/",
+  },
+  {
+    id: "platzi-postgresql-ciencia-datos",
+    title: { es: "PostgreSQL Aplicado a Ciencia de Datos", en: "PostgreSQL Applied to Data Science" },
+    issuer: "Platzi",
+    category: "course",
+    issued: "2026-10",
+    hours: 16,
+    verifyUrl: "https://platzi.com/p/mayorickhenry/curso/1780-postgresql-datos/diploma/detalle/",
+  },
+  {
     id: "platzi-fundamentos-ingenieria-datos",
     title: { es: "Fundamentos de Ingeniería de Datos", en: "Data Engineering Fundamentals" },
     issuer: "Platzi",

@@ -89,14 +89,16 @@ const certGroups = [...quarters.entries()]
       <div class="dm-gantt__lane-label is-gap">{chart.studyLane}</div>
       {studyPrograms.map((program, i) => {
         const name = program.id === "technician" ? edu.milestones.technician.detail : edu.degree;
-        const done = Math.min(100, Math.max(0, ((now - program.from) / (program.to - program.from)) * 100));
+        // Drawn to the end of its last month: one that ends in December reaches the line where the next year starts.
+        const end = program.to + 1;
+        const done = Math.min(100, Math.max(0, ((now - program.from) / (end - program.from)) * 100));
         return (
           <div class="dm-gantt__row">
             <button
               type="button"
               data-gantt-bar
-              class:list={["dm-gantt__bar is-study", pct(program.from) > 50 && "is-late"]}
-              style={`left: ${pct(program.from)}%; width: ${pct(program.to) - pct(program.from)}%; --i: ${roles.length + i}; --done: ${done}%`}
+              class:list={["dm-gantt__bar", program.to > now && "is-study", pct(program.from) > 50 && "is-late"]}
+              style={`left: ${pct(program.from)}%; width: ${pct(end) - pct(program.from)}%; --i: ${roles.length + i}; --done: ${done}%`}
             >
               <span data-gantt-label class="dm-gantt__label">
                 {name}

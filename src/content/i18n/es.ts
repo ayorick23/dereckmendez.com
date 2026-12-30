@@ -195,6 +195,9 @@ export const es: UICopy = {
       preparedFor: "Preparación para",
       preparedBy: "Preparada con",
       descriptions: {
+        "platzi-data-warehousing-olap": "Data warehouses y modelado OLAP para análisis.",
+        "platzi-postgresql": "Bases de datos relacionales con PostgreSQL.",
+        "platzi-postgresql-ciencia-datos": "PostgreSQL aplicado al trabajo de ciencia de datos.",
         "platzi-fundamentos-ingenieria-datos":
           "Pipelines de datos, procesos ETL/ELT y arquitecturas de almacenamiento.",
         "platzi-docker-fundamentos": "Contenedores, imágenes, volúmenes y redes en Docker.",
@@ -256,14 +259,26 @@ export const es: UICopy = {
     },
     timeline: [
       {
-        period: "JUN 2026 - ACTUALIDAD",
+        period: "DIC 2026 - ACTUALIDAD",
+        start: "2026-12",
+        role: "Científico de Datos",
+        org: "ACF Technologies LATAM",
+        summary:
+          "Lidero soluciones de ciencia de datos para clientes de banca y telecomunicaciones: modelos de demanda, tiempos de atención y asignación de personal, desde el problema de negocio hasta producción y monitoreo.",
+        description:
+          "Lidero el desarrollo de soluciones de ciencia de datos para clientes de banca y telecomunicaciones, desde la comprensión del problema de negocio hasta la puesta en producción y el monitoreo. Diseño y desarrollo modelos predictivos de demanda y tiempos de atención que apoyan la planificación operativa, y modelos de asignación de personal que distribuyen agentes por horario según la demanda proyectada y las reglas operativas de cada cliente. Gestiono el ciclo de vida completo de los modelos con prácticas de MLOps (experimentación, optimización, despliegue, reentrenamiento y detección de drift) e impulso la construcción del data warehouse del equipo con arquitectura medallion, dbt y orquestación de pipelines, para estandarizar cómo se preparan y consumen los datos. Traduzco requerimientos de negocio en soluciones técnicas que se integran a procesos reales.",
+        tags: [],
+      },
+      {
+        period: "JUN 2026 - DIC 2026",
         start: "2026-06",
+        end: "2026-12",
         role: "Consultor de Ingeniería",
         org: "ACF Technologies LATAM",
         summary:
-          "Trabajo en la intersección entre analítica, software y soluciones basadas en datos, conectando problemas reales de negocio con soluciones técnicas mientras me especializo en Machine Learning y MLOps.",
+          "Trabajé en la intersección entre analítica, software y soluciones basadas en datos, conectando problemas reales de negocio con soluciones técnicas mientras me especializaba en Machine Learning y MLOps.",
         description:
-          "Actualmente trabajo en la intersección entre analítica, software y soluciones basadas en datos, mientras continúo desarrollando mi especialización en Machine Learning y MLOps. Mi posición actual me permite comprender problemas reales de negocio y conectarlos con soluciones técnicas, al mismo tiempo que sigo ampliando mi experiencia en flujos de datos, analítica e ingeniería.",
+          "Trabajé en la intersección entre analítica, software y soluciones basadas en datos, mientras continuaba desarrollando mi especialización en Machine Learning y MLOps. Esa posición me permitió comprender problemas reales de negocio y conectarlos con soluciones técnicas, al mismo tiempo que ampliaba mi experiencia en flujos de datos, analítica e ingeniería.",
         tags: [],
       },
       {

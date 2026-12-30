@@ -23,7 +23,8 @@ Referencia: `desing_reference/elements/descarga (7).jpg`.
 
 - Una barra por puesto (más antiguo arriba); carril de Formación con dos barras (Técnico e
   Ingeniería, desde ene 2025, de `studyPrograms` en `lib/experience.ts`; hecho sólido,
-  planificado rayado, rayas desplazándose de izquierda a derecha); carril de Certificaciones
+  planificado rayado, rayas desplazándose de izquierda a derecha; un programa ya terminado se dibuja
+  sólido, como los puestos, y cada barra llega al final de su último mes); carril de Certificaciones
   con puntos agrupados por trimestre (un mes son ~8px). Cada carril lleva título con una línea
   horizontal completa debajo. Línea "Hoy" recalculada en el cliente.
 - Estética de las barras (2026-11-22): igual que las barras de la portada del benchmark, su
