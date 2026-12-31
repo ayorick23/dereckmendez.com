@@ -94,3 +94,23 @@ test.describe("mobile menu", () => {
     void jsErrors;
   });
 });
+
+test("the bar keeps all its controls on screen, also on a tablet", async ({ page, isMobile, jsErrors }) => {
+  test.skip(isMobile, "Sets its own screen widths");
+  for (const path of ["/es/", "/"]) {
+    await page.addInitScript((lang) => localStorage.setItem("lang", lang), path === "/" ? "en" : "es");
+    await page.goto(path);
+    for (const width of [640, 768, 900, 1023, 1024]) {
+      await page.setViewportSize({ width, height: 800 });
+      const nav = page.locator("header > nav");
+      const cut = await nav.evaluate((el) => {
+        const edge = el.getBoundingClientRect().right;
+        return [...el.querySelectorAll("a, button")]
+          .filter((control) => control.getClientRects().length && control.getBoundingClientRect().right > edge)
+          .map((control) => control.getAttribute("aria-label") ?? control.textContent?.trim());
+      });
+      expect(cut, `${path} at ${width}px`).toEqual([]);
+    }
+  }
+  void jsErrors;
+});

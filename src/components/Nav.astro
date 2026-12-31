@@ -28,7 +28,7 @@ const cvHref = getCvHref(locale);
       </a>
     </div>
 
-    <div class="hidden shrink-0 gap-1 md:flex">
+    <div class="hidden shrink-0 gap-1 lg:flex">
       {navItems.map((item) => (
         <a
           href={navHref(item.href, locale)}
@@ -67,7 +67,7 @@ const cvHref = getCvHref(locale);
         aria-expanded="false"
         aria-controls="mobile-nav-panel"
         aria-label={ui.nav.menu}
-        class="flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-full border border-line text-ink-2 md:hidden"
+        class="flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-full border border-line text-ink-2 lg:hidden"
       >
         <Icon name="lucide:menu" class="h-[16px] w-[16px]" />
       </button>
@@ -78,7 +78,7 @@ const cvHref = getCvHref(locale);
     id="mobile-nav-panel"
     data-nav-panel
     data-open="false"
-    class="shadow-elevated absolute top-[68px] left-[18px] w-[calc(100%-36px)] max-w-[1180px] rounded-[20px] border border-line bg-veil p-2 opacity-0 backdrop-blur-[22px] transition-all duration-200 ease-out data-[open=false]:pointer-events-none data-[open=true]:opacity-100 md:hidden"
+    class="shadow-elevated absolute top-[68px] left-[18px] w-[calc(100%-36px)] max-w-[1180px] rounded-[20px] border border-line bg-veil p-2 opacity-0 backdrop-blur-[22px] transition-all duration-200 ease-out data-[open=false]:pointer-events-none data-[open=true]:opacity-100 lg:hidden"
     style="box-shadow: var(--shadow-elevated);"
   >
     {navItems.map((item) => (
