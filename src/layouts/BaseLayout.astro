@@ -122,7 +122,8 @@ const personSchema = {
           const stored = localStorage.getItem("lang");
           const preferred = stored || (navigator.language || "").slice(0, 2);
           if (preferred === "es") {
-            window.location.replace("/es/");
+            // Keep the query: it says where the visit comes from (utm_source).
+            window.location.replace("/es/" + window.location.search + window.location.hash);
           }
         } catch {
           // localStorage blocked (private mode, disabled storage): keep the default.
@@ -144,6 +145,9 @@ const personSchema = {
       import { initMobileNav } from "../scripts/nav";
       import { initAnchorScroll } from "../scripts/anchor-scroll";
       import { rememberLanguage, initLanguageSwitchLinks } from "../scripts/language";
+      import { initAnalytics } from "../scripts/analytics";
+
+      initAnalytics();
 
       // astro:page-load fires on the initial load AND after every client-side
       // transition, so this alone covers both cases — no separate direct call.

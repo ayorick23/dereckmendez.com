@@ -28,6 +28,8 @@ export const test = base.extend<{ jsErrors: string[] }>({
   // until the test times out (seen 2026-12-30). The tests run with the fallback font instead.
   context: async ({ context }, use) => {
     await context.route(/^https:\/\/[^/]*\.fontshare\.com\//, (route) => route.abort());
+    // Test runs are not visits.
+    await context.route(/^https:\/\/[^/]*\.umami\.is\//, (route) => route.abort());
     await use(context);
   },
   jsErrors: async ({ page }, use) => {
