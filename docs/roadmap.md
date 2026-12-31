@@ -30,8 +30,11 @@ Plan de 5 fases acordado el 2026-11-17.
 
 ### Fase 4: observabilidad
 
-- [ ] Analítica de visitas con Umami Cloud ([ADR 0017](decisions/0017-analitica-con-umami-cloud.md)). Código listo el
-      2026-12-30; cuenta creada y sitio conectado el 2026-12-31; falta publicarlo y comprobar que registre visitas.
+- [x] Analítica de visitas con Umami Cloud ([ADR 0017](decisions/0017-analitica-con-umami-cloud.md)). Publicada y
+      comprobada el 2026-12-31.
+- [ ] Dashboard público de analítica casi en tiempo real (aplazado por Dereck el 2026-12-31). Propuesta: Cloudflare
+      Worker + base SQL (D1) y una página del sitio, porque el plan gratis de Umami no incluye API. Empieza por una
+      maqueta; necesita que Dereck cree la cuenta de Cloudflare.
 - [ ] Captura de errores del navegador (`window.onerror` / `unhandledrejection`).
 
 ### Fase 5: orden del repo y contexto de Claude

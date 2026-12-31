@@ -596,6 +596,39 @@
   }
 }
 
+/* Theme switch: the new theme opens as a circle from the button (theme.ts). Only while
+   data-theme-switching is on, so page navigation keeps Astro's own transition. */
+[data-theme-switching]::view-transition {
+  pointer-events: none;
+}
+[data-theme-switching]::view-transition-group(root) {
+  animation: none;
+}
+[data-theme-switching]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+[data-theme-switching]::view-transition-new(root) {
+  animation: dm-theme-circle 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  mix-blend-mode: normal;
+}
+/* The nav and footer have their own layer for navigation; here everything goes in one. */
+[data-theme-switching] body * {
+  view-transition-name: none !important;
+}
+/* Colors must be final from the first frame, or they would fade inside the circle. */
+[data-theme-switching] :not([data-theme-thumb]) {
+  transition: none !important;
+}
+@keyframes dm-theme-circle {
+  from {
+    clip-path: circle(0 at var(--theme-x) var(--theme-y));
+  }
+  to {
+    clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y));
+  }
+}
+
 /* No global scroll-behavior: smooth — Astro's router restores scroll with
    plain scrollTo() on back/forward, and the CSS turned that into a visible
    sweep across the whole page. Smooth anchor scrolling lives in anchor-scroll.ts. */

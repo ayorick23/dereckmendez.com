@@ -42,6 +42,12 @@ Estado en `localStorage("theme")` + `data-theme` en `<html>`. `color-scheme` se 
 `:root[data-theme="light"]`: si scrollbars/inputs nativos se ven raros en claro, revisar eso
 primero (hubo un bug real con un `:has()` mal escrito).
 
+Al cambiar de tema, el nuevo se abre como un **círculo desde el botón** (2026-12-31, pedido por
+Dereck tras verlo en su video): `switchTheme` en `theme.ts` usa `document.startViewTransition` y los
+estilos `[data-theme-switching]` de `global.css`. Ese atributo solo vive mientras dura el círculo,
+para no tocar la transición de Astro al navegar. Sin soporte del navegador o con
+`prefers-reduced-motion`, el tema cambia de golpe.
+
 ## View Transitions (`<ClientRouter />`)
 
 - El `<html>` del servidor **nunca** trae `data-theme`; en cada swap Astro puede borrarlo. Por

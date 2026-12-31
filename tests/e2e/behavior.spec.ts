@@ -53,6 +53,45 @@ test.describe("language", () => {
 });
 
 test.describe("theme", () => {
+  test("the new theme opens as a circle from the switch and leaves nothing behind", async ({ page, jsErrors }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "dark" });
+    await page.goto("/about/");
+    const html = page.locator("html");
+    const toggle = page.locator("[data-theme-toggle]:visible").first();
+    await toggle.click();
+    await page.waitForFunction(() =>
+      document.getAnimations().some((a) => (a as CSSAnimation).animationName === "dm-theme-circle"),
+    );
+    await expect(html).toHaveAttribute("data-theme", "light");
+    await expect(html).not.toHaveAttribute("data-theme-switching");
+    expect(await html.getAttribute("style")).toBeFalsy();
+
+    // Two quick clicks end where they started.
+    await toggle.evaluate((btn: HTMLElement) => {
+      btn.click();
+      btn.click();
+    });
+    await expect(html).not.toHaveAttribute("data-theme-switching");
+    await expect(html).toHaveAttribute("data-theme", "light");
+    await expect(toggle).toHaveAttribute("aria-checked", "true");
+    void jsErrors;
+  });
+
+  test("with reduced motion the theme changes at once, without the circle", async ({ page, jsErrors }) => {
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+    await page.goto("/about/");
+    const state = await page
+      .locator("[data-theme-toggle]:visible")
+      .first()
+      .evaluate((btn: HTMLElement) => {
+        btn.click();
+        const root = document.documentElement;
+        return [root.getAttribute("data-theme"), root.hasAttribute("data-theme-switching")];
+      });
+    expect(state).toEqual(["light", false]);
+    void jsErrors;
+  });
+
   test("the light theme survives client-side navigation (View Transitions)", async ({ page, jsErrors }) => {
     await page.addInitScript(() => {
       localStorage.setItem("lang", "en");

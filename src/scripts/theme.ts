@@ -29,14 +29,46 @@ function syncButtonLabel(btn: HTMLElement, theme: Theme) {
   }
 }
 
+let running: ViewTransition | null = null;
+
+/** Reveals the new theme as a circle that grows from the switch. Without support, or with reduced motion, it just changes. */
+function switchTheme(btn: HTMLElement) {
+  // Read inside the callback: two quick clicks must end where they started.
+  const flip = () => applyTheme(getCurrentTheme() === "light" ? "dark" : "light");
+  if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    flip();
+    return;
+  }
+
+  const root = document.documentElement;
+  const box = btn.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.style.setProperty("--theme-x", `${x}px`);
+  root.style.setProperty("--theme-y", `${y}px`);
+  root.style.setProperty("--theme-r", `${radius}px`);
+  root.setAttribute("data-theme-switching", "");
+
+  const transition = document.startViewTransition(flip);
+  running = transition;
+  // A newer click skips this transition: the styles then belong to that one.
+  const done = () => {
+    if (running !== transition) return;
+    running = null;
+    root.removeAttribute("data-theme-switching");
+    ["--theme-x", "--theme-y", "--theme-r"].forEach((name) => root.style.removeProperty(name));
+  };
+  transition.finished.then(done, done);
+  transition.ready.catch(() => {});
+}
+
 export function initThemeToggle() {
   const current = getCurrentTheme();
   document.querySelectorAll<HTMLElement>("[data-theme-toggle]").forEach((btn) => {
     syncButtonLabel(btn, current);
     if (btn.dataset.initialized) return;
     btn.dataset.initialized = "true";
-    btn.addEventListener("click", () => {
-      applyTheme(getCurrentTheme() === "light" ? "dark" : "light");
-    });
+    btn.addEventListener("click", () => switchTheme(btn));
   });
 }
