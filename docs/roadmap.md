@@ -30,9 +30,8 @@ Plan de 5 fases acordado el 2026-11-17.
 
 ### Fase 4: observabilidad
 
-- [ ] Analítica de visitas. Opciones evaluadas: Cloudflare Web Analytics (gratis, sin cookies,
-      sin eventos propios), Umami/GoatCounter (eventos de secciones y clics), GA4 (excesivo y
-      pide banner de cookies). Recomendación previa: Cloudflare.
+- [ ] Analítica de visitas con Umami Cloud ([ADR 0017](decisions/0017-analitica-con-umami-cloud.md)). Código listo el
+      2026-12-30; cuenta creada y sitio conectado el 2026-12-31; falta publicarlo y comprobar que registre visitas.
 - [ ] Captura de errores del navegador (`window.onerror` / `unhandledrejection`).
 
 ### Fase 5: orden del repo y contexto de Claude

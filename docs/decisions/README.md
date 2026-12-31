@@ -26,3 +26,4 @@ decisión original.
 | [0014](0014-contexto-de-claude-versionado-en-el-repo.md)            | Contexto de Claude versionado en el repo                             | Aceptada |
 | [0015](0015-calidad-automatica-lint-formato-accesibilidad-links.md) | Calidad automática: formato, lint, accesibilidad, Lighthouse y links | Aceptada |
 | [0016](0016-biblioteca-de-notas-desde-el-vault-de-obsidian.md)      | Biblioteca de notas publicada desde el vault de Obsidian             | Aceptada |
+| [0017](0017-analitica-con-umami-cloud.md)                           | Analítica de visitas con Umami Cloud                                 | Aceptada |
